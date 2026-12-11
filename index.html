@@ -390,7 +390,7 @@ const DOTS=sv('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="1
 
 const S={habits:[],inbox:[],meta:{reasons:[]},moods:[],writes:[],books:[],ready:false};
 let db=null,uid=null,remote=false,sample=null,sel=back(0);
-const LK='chispa.v1';
+const LK='chispa.v1',APPV='5';
 function lset(){try{localStorage.setItem(LK,JSON.stringify({habits:S.habits,inbox:S.inbox,meta:S.meta,moods:S.moods.slice(0,3000),writes:S.writes,books:S.books}))}catch(e){}}
 function lget(){try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}}
 
@@ -743,14 +743,16 @@ renderWord();renderModes();renderEditor();renderLetras();
 function openBk(){cur=null;$('#shBody').innerHTML=`<h2>Copia de seguridad</h2><p class="mut sm" style="margin-top:6px">Tus datos viven en este dispositivo. Descarga una copia de vez en cuando, o pásalos a otro móvil importándola allí.</p>
 <button class="pri" style="width:100%;margin-top:18px" id="bkOut">Descargar copia</button>
 <label class="fld">Restaurar desde una copia<input type="file" id="bkIn" accept="application/json,.json"></label><p class="sm mut" id="bkMsg" style="margin-top:10px"></p>
-<button style="width:100%;margin-top:14px" data-done>Cerrar</button>`;
+<button style="width:100%;margin-top:14px" data-done>Cerrar</button><p class="sm mut" style="text-align:center;margin-top:12px">Versión ${APPV}</p>`;
   const sc=$('#scrim'),sh=$('#sheet');sc.hidden=false;sh.hidden=false;requestAnimationFrame(()=>{sc.classList.add('open');sh.classList.add('open')});
   $('#bkOut').onclick=()=>{const blob=new Blob([JSON.stringify({app:'chispa',v:1,at:new Date().toISOString(),habits:S.habits,inbox:S.inbox,meta:S.meta,moods:S.moods,writes:S.writes,books:S.books},null,1)],{type:'application/json'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='chispa-copia-'+back(0)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);$('#bkMsg').textContent='Copia descargada.'};
   $('#bkIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='chispa')throw 0;
     S.habits=d.habits||[];S.inbox=d.inbox||[];S.meta=d.meta||{reasons:[]};S.moods=d.moods||[];S.writes=d.writes||[];S.books=d.books||[];lset();renderAll();$('#bkMsg').textContent='Restaurado: '+S.habits.length+' hábitos.'}catch(err){$('#bkMsg').textContent='Ese archivo no es una copia de Chispa.'}}}
 $('#openBk').onclick=openBk;
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator){let reloaded=false;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const up=()=>reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)up()});setInterval(up,30*60000)}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||cur||!$('#sos').hidden)return;reloaded=true;location.reload()});}
 route();drawT();renderSteps();renderInts();nextSpark();renderAll();connect();
 setInterval(()=>{if(!S.ready)return;const t=back(0);if($('#week button:last-child')?.dataset.k!==t){sel=t;renderHoy()}},60000);
 }
