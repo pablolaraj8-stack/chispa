@@ -1,0 +1,18 @@
+# Chispa
+
+Hábitos, foco y creatividad para mentes que se saturan. App web instalable (PWA), sin servidor.
+
+- **Hoy**: hábitos con versión mínima, racha flexible (solo se rompe con dos fallos seguidos), semana con anillos, contador para dejar de fumar con respiración guiada para los antojos.
+- **Foco**: temporizador 5/15/25/45, aparcar pensamientos, trocear tareas.
+- **Sentir**: registro emocional con palabras precisas y una idea musical para cada emoción.
+- **Chispa**: retos creativos de menos de 10 minutos.
+
+Los datos se guardan en el propio dispositivo. Toca el logo para descargar o restaurar una copia de seguridad.
+
+## Publicar
+Settings → Pages → Deploy from a branch → `main` / root. Queda en `https://pablolaraj8-stack.github.io/chispa/`.
+
+## Recordatorios
+Ver `.github/workflows/recordatorios.yml` (avisos con ntfy).
+
+Al cambiar archivos, sube `VERSION` en `sw.js` para que los móviles cojan la versión nueva.

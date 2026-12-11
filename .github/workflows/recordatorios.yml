@@ -1,0 +1,31 @@
+# Recordatorios diarios al móvil con ntfy (app gratuita, iOS y Android).
+# 1. Instala ntfy en el móvil y suscríbete a un tema con nombre difícil de adivinar.
+# 2. En GitHub: Settings → Secrets and variables → Actions → New repository secret
+#    Nombre: NTFY_TOPIC   Valor: el nombre de ese tema.
+# Horas en UTC: 08:00 y 19:30 UTC = 09:00 y 20:30 en Madrid en invierno (en verano, una hora más tarde).
+name: Recordatorios
+on:
+  schedule:
+    - cron: "0 8 * * *"
+    - cron: "30 19 * * *"
+  workflow_dispatch:
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enviar aviso
+        env:
+          TOPIC: ${{ secrets.NTFY_TOPIC }}
+          URL: https://pablolaraj8-stack.github.io/chispa/
+        run: |
+          if [ -z "$TOPIC" ]; then echo "Falta el secreto NTFY_TOPIC"; exit 0; fi
+          H=$(TZ=Europe/Madrid date +%H)
+          if [ "$H" -lt 14 ]; then
+            MSGS=("Hoy solo la versión mínima. Elige el más fácil y empieza." "5 minutos de piano antes de que el día se lo coma." "Respira 2 minutos. Eso ya es meditar." "Un hábito, el mínimo. Lo demás es extra.")
+            TITLE="Lo mínimo de hoy"
+          else
+            MSGS=("¿Has marcado tus hábitos? Aún estás a tiempo del mínimo." "Nunca dos fallos seguidos: si ayer no tocó, hoy vale con poco." "¿Cómo estás de verdad? Ponle nombre en Sentir." "10 sentadillas y lo marcas. Ya está.")
+            TITLE="Antes de acabar el día"
+          fi
+          MSG=${MSGS[$((RANDOM % ${#MSGS[@]}))]}
+          curl -s -H "Title: $TITLE" -H "Click: $URL" -H "Tags: sparkles" -d "$MSG" "https://ntfy.sh/$TOPIC"
