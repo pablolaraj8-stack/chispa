@@ -526,7 +526,7 @@ const DOTS=sv('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="1
 
 const S={habits:[],inbox:[],meta:{reasons:[]},moods:[],writes:[],books:[],toread:[],gym:{tpl:{},sessions:[]},cards:[],piano:{pieces:[],log:{}},reviews:[],updated:0,ready:false};
 let db=null,uid=null,remote=false,sample=null,sel=back(0);
-const LK='chispa.v1',APPV='17',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks'];
+const LK='chispa.v1',APPV='18',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks'];
 function writeLocal(){const o={updated:S.updated||0};K.forEach(k=>o[k]=S[k]);try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
 function lset(){S.updated=Date.now();writeLocal();syncSoon()}
 function lget(){try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}}
@@ -1334,15 +1334,21 @@ $('#sheet').addEventListener('change',e=>{const d=e.target.dataset;if(d.tkest){c
 $('#taskBox').addEventListener('click',e=>{const li=e.target.closest('[data-tid]');if(!li)return;const t=S.tasks.find(x=>x.id===li.dataset.tid);if(!t)return;
   if(e.target.closest('[data-tdn]')){taskDone(t,e.target.closest('[data-tdn]'))}});
 $('#capF').onsubmit=e=>{e.preventDefault();const v=$('#capIn').value.trim();if(!v)return;addTasks(v);$('#capIn').value='';$('#capIn').blur()};
-let SR=null,srOn=false;
+let SR=null,srOn=false,srT=null,srIdle=null,srGot='';
+function srReset(){srOn=false;clearTimeout(srT);clearTimeout(srIdle);$('#capMic').classList.remove('on');$('#capMic').setAttribute('aria-label','Dictar')}
+function srFinish(fallback){const txt=srGot.trim();const r=SR;SR=null;srReset();try{r&&r.abort()}catch(e){}srGot='';
+  if(txt){addTasks(txt);$('#capIn').value=''}else if(fallback){$('#capMsg').textContent='No he podido escucharte aquí. Toca la caja y usa el micrófono del teclado 🎤';$('#capIn').focus()}else $('#capMsg').textContent=''}
 $('#capMic').onclick=()=>{const Rc=window.SpeechRecognition||window.webkitSpeechRecognition,msg=$('#capMsg');
+  if(srOn){srFinish(false);return}
   if(!Rc){msg.textContent='Aquí no puedo dictar: toca la caja y usa el micrófono del teclado.';$('#capIn').focus();return}
-  if(srOn){try{SR.stop()}catch(err){}return}
-  SR=new Rc();SR.lang='es-ES';SR.interimResults=true;SR.continuous=false;let fin='';
-  SR.onresult=ev=>{let s='';for(const r of ev.results)s+=r[0].transcript;$('#capIn').value=s;fin=s};
-  SR.onend=()=>{srOn=false;$('#capMic').classList.remove('on');if(fin.trim()){addTasks(fin);$('#capIn').value=''}else if(!msg.textContent.startsWith('Permite'))msg.textContent=''};
-  SR.onerror=ev=>{srOn=false;$('#capMic').classList.remove('on');msg.textContent=ev.error==='not-allowed'||ev.error==='service-not-allowed'?'Permite el micrófono para dictar, o usa el micrófono del teclado.':'No te he entendido. Prueba otra vez.'};
-  try{SR.start();srOn=true;$('#capMic').classList.add('on');msg.textContent='Te escucho… di lo que tienes que hacer y cuándo.'}catch(err){msg.textContent='No he podido usar el micrófono. Usa el del teclado.'}};
+  try{SR=new Rc()}catch(e){msg.textContent='Aquí no puedo dictar: usa el micrófono del teclado.';$('#capIn').focus();return}
+  SR.lang='es-ES';SR.interimResults=true;SR.continuous=false;SR.maxAlternatives=1;srGot='';
+  SR.onresult=ev=>{let s='',fin=false;for(const r of ev.results){s+=r[0].transcript;if(r.isFinal)fin=true}srGot=s;$('#capIn').value=s;clearTimeout(srIdle);srIdle=setTimeout(()=>srFinish(false),fin?400:2500)};
+  SR.onend=()=>{if(srOn)srFinish(false)};
+  SR.onerror=ev=>{if(!srOn)return;if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){srGot='';srReset();SR=null;msg.textContent='Permite el micrófono para dictar, o usa el micrófono del teclado.';return}srFinish(!srGot.trim())};
+  try{SR.start();srOn=true;$('#capMic').classList.add('on');$('#capMic').setAttribute('aria-label','Parar');msg.textContent='Te escucho… di lo que tienes que hacer y cuándo. Toca otra vez para terminar.';
+    srIdle=setTimeout(()=>{if(!srGot)srFinish(true)},7000);srT=setTimeout(()=>srFinish(!srGot.trim()),30000)}
+  catch(err){srReset();SR=null;msg.textContent='No he podido usar el micrófono. Usa el del teclado.';$('#capIn').focus()}};
 
 /* ===================== AGENDA DEL DÍA ===================== */
 function agendaItems(k){ensure();const items=[],w=S.work.shifts[k];
