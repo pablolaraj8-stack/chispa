@@ -183,10 +183,67 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stro
   <div class="card" style="margin-top:16px"><h3>Banco de ideas</h3><p class="mut sm" style="margin-top:4px">Lo que guardas aquí y lo que aparcas en Foco.</p><ul class="list" id="iList"></ul></div>
 </section>
 
+<style>
+.seg2{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-radius:18px;padding:5px;gap:5px;margin-top:14px}
+.seg2 button{min-height:44px;background:transparent}.seg2 .on{background:var(--ink);color:var(--bg)}
+.word{border-radius:30px;padding:22px;background:#2b3a67;color:#fff;margin-top:14px;display:grid;gap:8px;position:relative;overflow:hidden}
+.word::after{content:"";position:absolute;right:-50px;bottom:-70px;width:190px;height:190px;border-radius:50%;background:rgba(255,201,60,.18)}
+.word .k{font-size:13px;font-weight:900;opacity:.7}.word h2{font-size:clamp(30px,8vw,40px)}.word p{opacity:.85;position:relative}
+.word button{justify-self:start;background:#ffc93c;color:#1d1c22;position:relative;margin-top:4px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.modes button{--c:#ff6b4a;min-height:84px;border-radius:22px;text-align:left;padding:14px;background:color-mix(in srgb,var(--c) 15%,var(--card));display:grid;gap:3px;align-content:start}
+.modes b{font-size:16px;font-weight:900}.modes span{font-size:13px;color:var(--mut);font-weight:600;line-height:1.3}
+.modes .on{background:var(--c);color:#fff}.modes .on span{color:rgba(255,255,255,.88)}
+.editor{margin-top:14px;background:var(--card);border-radius:28px;padding:20px;box-shadow:var(--sh)}
+.prompt{font-size:20px;font-weight:900;line-height:1.3;letter-spacing:-.2px;margin-top:4px}
+.paper{min-height:220px;margin-top:14px;font-size:18px;line-height:1.65;background:transparent;padding:0;border-radius:0;resize:vertical}
+.paper:focus-visible{outline:0}
+.wbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.prog{height:6px;border-radius:9px;background:var(--soft);overflow:hidden;margin-top:14px}.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s linear}
+.dlg{display:grid;gap:8px;margin-top:14px}.dlg p{padding:10px 14px;border-radius:18px;max-width:85%;font-weight:600}
+.dlg small{display:block;font-size:11px;font-weight:900;opacity:.7}
+.dlg .a{background:var(--soft);justify-self:start;border-bottom-left-radius:6px}.dlg .b{background:#8a63f2;color:#fff;justify-self:end;border-bottom-right-radius:6px}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.names input{font-size:14px;padding:9px 12px}
+.three{display:grid;gap:10px;margin-top:12px}.three label{display:grid;gap:6px;font-size:14px;font-weight:800;color:var(--mut)}
+.three textarea{font-size:16px}
+.nb{margin-top:16px}.nb details{background:var(--soft);border-radius:16px;padding:0 14px;margin-top:8px}
+.nb summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;font-size:15px}.nb summary span{color:var(--mut);font-weight:600;flex:none;font-size:13px}
+.nb summary em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.nb .tx{white-space:pre-wrap;padding:0 0 12px;font-weight:600;line-height:1.6}
+.book{border-radius:30px;padding:22px;background:#1d1c22;color:#fff;margin-top:14px;display:grid;gap:12px}
+:root[data-theme=dark] .book,.book{box-shadow:0 0 0 1.5px rgba(255,255,255,.06)}
+.book .k{font-size:13px;font-weight:900;color:#ffc93c}.book h2{font-size:26px}.book .au{opacity:.7;margin-top:2px}
+.bbar{height:12px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}.bbar i{display:block;height:100%;background:linear-gradient(90deg,#ffc93c,#ff6b4a);border-radius:9px;transition:width .5s}
+.book .nums{display:flex;justify-content:space-between;font-size:14px;opacity:.85;flex-wrap:wrap;gap:6px}
+.book input{background:rgba(255,255,255,.1);color:#fff;text-align:center;font-size:18px;font-weight:800;width:110px;flex:none}
+.book button{background:rgba(255,255,255,.12);color:#fff}.book .pri{background:var(--acc)}
+.qs{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}.qs li{border-left:4px solid #ffc93c;padding:6px 12px;background:var(--soft);border-radius:0 14px 14px 0;font-weight:600;display:flex;gap:8px;align-items:flex-start}.qs li span{flex:1;font-style:italic}
+.shelf{display:flex;gap:10px;overflow-x:auto;padding:4px 0 8px;margin-top:10px}.shelf div{flex:none;width:96px;height:140px;border-radius:8px 14px 14px 8px;padding:10px;color:#fff;font-size:13px;font-weight:800;display:flex;flex-direction:column;justify-content:space-between;line-height:1.2}
+.shelf small{font-size:11px;opacity:.8;font-weight:600}
+</style>
+<section id="v-letras" hidden>
+  <h2 style="margin-top:6px">Letras</h2>
+  <p class="mut sm" style="margin-top:4px">Escribir para pensar mejor. Leer para tener con qué.</p>
+  <div class="seg2" id="lseg"><button data-l="esc" class="on">Escribir</button><button data-l="leer">Leer</button></div>
+
+  <div id="l-esc">
+    <div class="word" id="word"></div>
+    <div class="modes" id="modes"></div>
+    <div class="editor" id="editor"></div>
+    <div class="card nb"><h3>Tu cuaderno</h3><p class="mut sm" style="margin-top:4px">Nadie lo lee más que tú. Vuelve a lo que escribiste hace semanas: ahí se nota el cambio.</p><div id="nbList"></div></div>
+  </div>
+
+  <div id="l-leer" hidden>
+    <div id="bookBox"></div>
+    <div class="card" style="margin-top:14px" id="quoteCard" hidden><h3>Frases que te han tocado</h3><form id="qForm" class="in" style="margin-top:10px"><input id="qIn" placeholder="Copia aquí una frase del libro" aria-label="Frase"><button class="pri">Guardar</button></form><ul class="qs" id="qList"></ul></div>
+    <div class="card" style="margin-top:14px"><h3>Tu estantería</h3><p class="mut sm" style="margin-top:4px" id="shelfP"></p><div class="shelf" id="shelf"></div></div>
+  </div>
+</section>
+
 </main>
 
 <style>
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 28px));background:var(--ink);border-radius:26px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:7px;z-index:10;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 28px));background:var(--ink);border-radius:26px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:7px;z-index:10;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 nav a{display:grid;place-items:center;gap:1px;min-height:54px;border-radius:20px;color:var(--bg);opacity:.6;text-decoration:none;font-size:12px;font-weight:800;transition:background .2s,opacity .2s}
 nav a.on{opacity:1;background:rgba(127,127,127,.22)}nav a.on svg{color:#ffc93c}
 </style>
@@ -194,6 +251,7 @@ nav a.on{opacity:1;background:rgba(127,127,127,.22)}nav a.on svg{color:#ffc93c}
   <a href="#hoy" data-t="hoy"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M14 16.5l2 2 3.5-4"/></svg>Hoy</a>
   <a href="#foco" data-t="foco"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>Foco</a>
   <a href="#sentir" data-t="sentir"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Sentir</a>
+  <a href="#letras" data-t="letras"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Letras</a>
   <a href="#chispa" data-t="chispa"><svg class="i" viewBox="0 0 24 24"><path d="M12 2l2.2 7.2L21 12l-6.8 2.6L12 22l-2.2-7.4L3 12l6.8-2.8z"/></svg>Chispa</a>
 </nav>
 
@@ -268,10 +326,10 @@ const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-
 const FLAME='<svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-9.5z"/></svg>';
 const DOTS=sv('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>');
 
-const S={habits:[],inbox:[],meta:{reasons:[]},moods:[],ready:false};
+const S={habits:[],inbox:[],meta:{reasons:[]},moods:[],writes:[],books:[],ready:false};
 let db=null,uid=null,remote=false,sample=null,sel=back(0);
 const LK='chispa.v1';
-function lset(){try{localStorage.setItem(LK,JSON.stringify({habits:S.habits,inbox:S.inbox,meta:S.meta,moods:S.moods.slice(0,80)}))}catch(e){}}
+function lset(){try{localStorage.setItem(LK,JSON.stringify({habits:S.habits,inbox:S.inbox,meta:S.meta,moods:S.moods.slice(0,3000),writes:S.writes,books:S.books}))}catch(e){}}
 function lget(){try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}}
 
 /* ---------- guardado ---------- */
@@ -289,7 +347,7 @@ function absorb(docs){const hs=[];let inbox=null,meta=null;
     else if(v.t==='inbox')inbox=[...(v.items||[])];else if(v.t==='meta')meta={reasons:[...(v.reasons||[])]};}
   return {hs,inbox,meta}}
 async function connect(){
-  const local=lget();if(local){S.habits=local.habits||[];S.inbox=local.inbox||[];S.meta=local.meta||{reasons:[]};S.moods=local.moods||[]}
+  const local=lget();if(local){S.habits=local.habits||[];S.inbox=local.inbox||[];S.meta=local.meta||{reasons:[]};S.moods=local.moods||[];S.writes=local.writes||[];S.books=local.books||[]}
   const fb=setTimeout(()=>{if(!S.ready){S.ready=true;syncTxt('Guardado en este móvil');renderAll()}},10000);
   try{
     if(!window.claude||!window.claude.use)throw 0;
@@ -512,10 +570,96 @@ $('#askS').onclick=async()=>{const b=$('#askS');b.disabled=true;b.textContent='P
   b.disabled=false;b.textContent='Que la invente Claude'};
 
 /* ---------- navegación ---------- */
-const TABS=['hoy','foco','sentir','chispa'];
+const TABS=['hoy','foco','sentir','letras','chispa'];
 function route(){const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'hoy';TABS.forEach(x=>{$('#v-'+x).hidden=x!==t});document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));window.scrollTo(0,0)}
 addEventListener('hashchange',route);
-function renderAll(){renderHoy();renderInbox();renderMoods()}
+function renderAll(){renderHoy();renderInbox();renderMoods();renderNb();renderLeer()}
+
+/* ---------- LETRAS ---------- */
+const WORDS=[['Efímero','Que dura muy poco.'],['Sosiego','Tranquilidad, serenidad.'],['Inefable','Que no se puede explicar con palabras.'],['Arrebol','Color rojo de las nubes iluminadas por el sol.'],['Ensimismarse','Sumirse en uno mismo, abstraerse de lo que pasa alrededor.'],['Serendipia','Hallazgo valioso que aparece por casualidad.'],['Vislumbrar','Ver algo de forma tenue; empezar a intuirlo.'],['Quimera','Algo que se imagina como posible y no lo es.'],['Taciturno','Callado, silencioso; a menudo triste.'],['Resquicio','Abertura estrecha; una pequeña oportunidad.'],['Evocar','Traer algo a la memoria o a la imaginación.'],['Fulgor','Resplandor con luz propia.'],['Desasosiego','Inquietud, falta de calma.'],['Mesura','Moderación, medida en lo que se hace o dice.'],['Recóndito','Muy escondido, oculto y reservado.'],['Elocuente','Que habla o escribe de forma que convence o conmueve.'],['Bruma','Niebla, sobre todo la del mar.'],['Vehemente','Que actúa o habla con mucha intensidad.'],['Lánguido','Débil, sin energía, decaído.'],['Etéreo','Sutil, vaporoso, casi sin cuerpo.'],['Atisbar','Mirar con cuidado; ver algo a lo lejos o a medias.'],['Templanza','Moderación y serenidad ante los impulsos.'],['Acuciante','Urgente, que apremia.'],['Ímpetu','Fuerza y energía con que empieza algo.'],['Nostalgia','Pena por algo querido que está lejos o ya pasó.'],['Abismarse','Entregarse por completo a una idea o sentimiento.'],['Ufano','Orgulloso y satisfecho de algo.'],['Sempiterno','Que dura para siempre.'],['Melancolía','Tristeza vaga y profunda, sin causa concreta.'],['Ensueño','Fantasía o ilusión, como soñar despierto.']];
+const MODES={
+ libre:{n:'Escritura libre',d:'5 minutos sin parar ni corregir',c:'#ff6b4a',p:['Empieza con «Lo que de verdad pienso es…» y no pares.','Cuenta tu día como si fuera el tráiler de una película.','Escríbete una carta para leerla dentro de un año.','¿Qué escribirías si supieras que nadie lo va a leer nunca?','Describe el sitio donde estás usando los cinco sentidos.','Habla de una canción que te marcó sin decir cuál es.','Lo que me ilusiona y nunca digo en voz alta.','Algo que pensaba hace cinco años y ya no pienso.']},
+ dialogo:{n:'Diálogo interno',d:'Dos voces tuyas hablan entre sí',c:'#8a63f2',p:['¿Retomo el piano o lo dejo estar?','Por qué me cuesta tanto empezar las cosas.','Lo que siento cuando hago música y no sale nada.','¿Qué haría hoy si no tuviera miedo a hacerlo mal?','Una decisión que llevo tiempo aplazando.']},
+ tres:{n:'Una idea, tres formas',d:'Frase, metáfora y para un niño',c:'#2ec4b6',p:['Concentrarme me cuesta','Dejar de fumar','Por qué hago música','Lo que es para mí un buen día','La disciplina']},
+ reto:{n:'Con restricción',d:'Un límite que dispara ideas',c:'#ffb020',p:['Cuenta tu semana en exactamente 50 palabras.','Escribe 6 frases, cada una más corta que la anterior.','Describe tu estado de ánimo sin usar adjetivos.','Escribe un párrafo hecho solo de preguntas.','Explica qué es la música a alguien que nunca la ha oído.','Escribe una escena con solo diálogo, sin narrador.']}
+};
+let lsub='esc',wm='libre',wpI=0,dlg=[],dNames=['La voz que duda','La voz que sabe'],wTmr=null,wEnd=0,draft={};
+try{draft=JSON.parse(localStorage.getItem('chispa.draft')||'{}')}catch(e){}
+const saveDraft=()=>{try{localStorage.setItem('chispa.draft',JSON.stringify(draft))}catch(e){}};
+const wcount=t=>(t.trim().match(/\S+/g)||[]).length;
+function wordOfDay(){const d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return WORDS[n%WORDS.length]}
+function renderWord(){const [w,def]=wordOfDay();$('#word').innerHTML=`<span class="k">Palabra del día</span><h2>${w}</h2><p>${def}</p><button id="useW">Úsala al escribir</button>`;
+  $('#useW').onclick=()=>{wm='reto';customP=`Escribe un párrafo donde «${w.toLowerCase()}» aparezca de forma natural, sin forzarla.`;renderModes();renderEditor();$('#editor').scrollIntoView({behavior:'smooth'})}}
+let customP='';
+const curPrompt=()=>customP||MODES[wm].p[wpI%MODES[wm].p.length];
+function renderModes(){$('#modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-m="${k}" style="--c:${m.c}" class="${k===wm?'on':''}"><b>${m.n}</b><span>${m.d}</span></button>`).join('')}
+$('#modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;wm=b.dataset.m;customP='';wpI=Math.floor(Math.random()*MODES[wm].p.length);stopW();renderModes();renderEditor()};
+function stopW(){clearInterval(wTmr);wTmr=null}
+function renderEditor(){const m=MODES[wm],p=curPrompt(),ed=$('#editor');
+  const head=`<div class="row" style="justify-content:space-between"><span class="sm" style="font-weight:900;color:${m.c}">${m.n}</span><button class="x" id="nextP" aria-label="Otra propuesta" style="width:auto;padding:0 12px;min-height:36px;font-size:14px;color:var(--ink);background:var(--soft)">Otra</button></div>`;
+  if(wm==='dialogo'){ed.innerHTML=head+`<p class="prompt">${esc(p)}</p><div class="names"><input id="nA" value="${esc(dNames[0])}" aria-label="Nombre de la voz A"><input id="nB" value="${esc(dNames[1])}" aria-label="Nombre de la voz B"></div><div class="dlg" id="dlg"></div><textarea id="dIn" rows="2" style="margin-top:12px" placeholder="Escribe lo que dice una de las voces…"></textarea><div class="row" style="margin-top:10px"><button id="sayA" style="flex:1;font-size:14px">${esc(dNames[0])}</button><button id="sayB" style="flex:1;font-size:14px;background:#8a63f2;color:#fff">${esc(dNames[1])}</button></div><div class="wbar"><span class="sm mut">Deja que discutan. Al final, escribe qué has descubierto.</span><button class="pri" id="wSave">Guardar</button></div>`;
+    renderDlg();
+    $('#nA').oninput=e=>{dNames[0]=e.target.value||'A';renderDlg()};$('#nB').oninput=e=>{dNames[1]=e.target.value||'B';renderDlg()};
+    const say=w=>{const t=$('#dIn').value.trim();if(!t)return;dlg.push([w,t]);$('#dIn').value='';renderDlg();$('#dIn').focus()};
+    $('#sayA').onclick=()=>say(0);$('#sayB').onclick=()=>say(1);
+  }else if(wm==='tres'){const d=draft.tres||{};ed.innerHTML=head+`<p class="prompt">Cuenta una idea de tres maneras distintas</p><div class="three"><label>La idea<input id="t0" value="${esc(d.t0||'')}" placeholder="${esc(p)}"></label><label>En una sola frase<textarea id="t1" rows="2">${esc(d.t1||'')}</textarea></label><label>Como metáfora: «es como…»<textarea id="t2" rows="2">${esc(d.t2||'')}</textarea></label><label>Para un niño de 8 años<textarea id="t3" rows="3">${esc(d.t3||'')}</textarea></label></div><div class="wbar"><span class="sm mut">Cambiar de forma te obliga a entender la idea de verdad.</span><button class="pri" id="wSave">Guardar</button></div>`;
+    ed.querySelectorAll('.three input,.three textarea').forEach(x=>x.oninput=()=>{draft.tres={t0:$('#t0').value,t1:$('#t1').value,t2:$('#t2').value,t3:$('#t3').value};saveDraft()});
+  }else{const t=draft[wm]||'';ed.innerHTML=head+`<p class="prompt">${esc(p)}</p><div class="prog"><i id="wProg"></i></div><textarea class="paper" id="paper" placeholder="Empieza por cualquier palabra…">${esc(t)}</textarea><div class="wbar"><span class="sm mut" id="wc">${wcount(t)} palabras</span><div class="row"><button id="wGo">${wm==='libre'?'5 min sin parar':'Temporizador 5 min'}</button><button class="pri" id="wSave">Guardar</button></div></div>`;
+    $('#paper').oninput=e=>{draft[wm]=e.target.value;saveDraft();$('#wc').textContent=wcount(e.target.value)+' palabras'};
+    $('#wGo').onclick=()=>{if(wTmr){stopW();$('#wGo').textContent='Seguir';return}wEnd=Date.now()+300000;$('#paper').focus();$('#wGo').textContent='Pausa';
+      wTmr=setInterval(()=>{const left=Math.max(0,wEnd-Date.now());const pr=$('#wProg');if(pr)pr.style.width=(100-left/3000)+'%';if(!left){stopW();const g=$('#wGo');if(g)g.textContent='¡Hecho!';chime()}},500)};
+  }
+  $('#nextP').onclick=()=>{customP='';wpI++;renderEditor()};
+  $('#wSave').onclick=saveWriting;
+}
+function renderDlg(){const box=$('#dlg');if(!box)return;box.innerHTML=dlg.length?dlg.map(([w,t],i)=>`<p class="${w?'b':'a'}"><small>${esc(dNames[w])}</small>${esc(t)}</p>`).join(''):'<p class="a mut"><small>Ejemplo</small>Escribe lo que diría la parte de ti que duda, y luego deja que conteste la otra.</p>'}
+function saveWriting(){let text='';const p=curPrompt();
+  if(wm==='dialogo'){if(!dlg.length)return;text=dlg.map(([w,t])=>dNames[w]+': '+t).join('\n')}
+  else if(wm==='tres'){const d=draft.tres||{};if(!(d.t1||d.t2||d.t3))return;text=`Idea: ${d.t0||p}\n\nEn una frase: ${d.t1||''}\n\nComo metáfora: ${d.t2||''}\n\nPara un niño: ${d.t3||''}`}
+  else{text=(draft[wm]||'').trim();if(!text)return}
+  S.writes.unshift({id:uidGen(),ts:Date.now(),date:back(0),mode:wm,prompt:wm==='tres'?((draft.tres||{}).t0||p):p,text});
+  if(wm==='dialogo')dlg=[];else if(wm==='tres')draft.tres={};else draft[wm]='';saveDraft();stopW();lset();
+  autoHabit(/escrib|diario/);burst($('#wSave'),MODES[wm].c);customP='';renderEditor();renderNb()}
+function renderNb(){$('#nbList').innerHTML=S.writes.length?S.writes.slice(0,30).map(w=>`<details><summary><span>${new Date(w.ts).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</span><em>${esc(w.prompt)}</em></summary><div class="tx">${esc(w.text)}</div><div class="row" style="padding-bottom:12px"><span class="sm mut" style="flex:1">${esc(MODES[w.mode]?.n||'')} · ${wcount(w.text)} palabras</span><button class="x" data-wd="${esc(w.id)}" style="width:auto;padding:0 12px">Borrar</button></div></details>`).join(''):'<p class="mut sm" style="margin-top:10px">Aún vacío. Lo primero que escribas aparecerá aquí.</p>'}
+$('#nbList').onclick=e=>{const b=e.target.closest('[data-wd]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro?';return}S.writes=S.writes.filter(w=>w.id!==b.dataset.wd);lset();renderNb()};
+function autoHabit(re){const h=S.habits.find(x=>x.kind!=='quit'&&re.test((x.name||'').toLowerCase()));if(h&&!h.log[back(0)]){h.log[back(0)]=1;saveH(h);renderHoy()}}
+
+/* lectura */
+const BCOL=['#2b3a67','#ff6b4a','#2ec4b6','#8a63f2','#ffb020','#ec4f8a','#4f7cff'];
+const curBook=()=>S.books.find(b=>!b.done&&!b.dropped);
+function readDays(){const days=new Set();S.books.forEach(b=>Object.keys(b.log||{}).forEach(k=>{if(b.log[k]>0)days.add(k)}));let n=0,i=days.has(back(0))?0:1;while(days.has(back(i))){n++;i++}return n}
+function renderBook(){const b=curBook(),box=$('#bookBox');$('#quoteCard').hidden=!b;
+  const hasH=S.habits.some(x=>/le[ec]r|lectura/.test((x.name||'').toLowerCase()));
+  if(!b){box.innerHTML=`<div class="card" style="margin-top:14px"><h3>¿Qué vas a leer?</h3><p class="mut sm" style="margin-top:4px">Mínimo diario: 10 páginas. Y si un libro no te engancha, se cambia: dejarlo no es fracasar.</p>
+    <form id="bForm" style="display:grid;gap:10px;margin-top:12px"><input id="bT" placeholder="Título" aria-label="Título" required><input id="bA" placeholder="Autor (opcional)" aria-label="Autor"><input id="bP" type="number" inputmode="numeric" min="1" placeholder="Número de páginas" aria-label="Páginas" required><button class="pri">Empezar a leer</button></form>
+    ${hasH?'':'<button id="addRead" class="ghost">Añadir «Leer» a mis hábitos</button>'}</div>`;
+    $('#bForm').onsubmit=e=>{e.preventDefault();const t=$('#bT').value.trim(),pg=+$('#bP').value;if(!t||!pg)return;S.books.push({id:uidGen(),title:t,author:$('#bA').value.trim(),pages:pg,page:0,log:{},quotes:[],start:back(0),color:BCOL[S.books.length%BCOL.length]});lset();renderLeer()};
+  }else{const today=b.log[back(0)]||0,pct=Math.min(100,Math.round(b.page/b.pages*100)),rd=readDays();
+    const left=b.pages-b.page,days=Object.values(b.log).filter(v=>v>0).length,rate=days?Math.max(1,Math.round(Object.values(b.log).reduce((a,c)=>a+c,0)/days)):10;
+    box.innerHTML=`<div class="book"><span class="k">Leyendo ahora</span><div><h2>${esc(b.title)}</h2>${b.author?`<p class="au">${esc(b.author)}</p>`:''}</div>
+    <div class="bbar"><i style="width:${pct}%"></i></div><div class="nums"><span>Página ${b.page} de ${b.pages} · ${pct}%</span><span>A tu ritmo, ${Math.ceil(left/rate)} días más</span></div>
+    <p style="font-size:20px;font-weight:900">${today?`Hoy: ${today} páginas`:'Hoy aún no has leído'}${rd>1?` · ${rd} días seguidos`:''}</p>
+    <div class="row"><button data-pp="5">+5</button><button data-pp="10">+10</button><input id="bPage" type="number" inputmode="numeric" placeholder="Voy por…" aria-label="Página actual"><button class="pri" id="bSet">Apuntar</button></div>
+    <div class="row"><button id="bWrite" style="flex:1">Escribir sobre lo leído</button><button id="bDrop">Cambiar de libro</button></div></div>
+    ${hasH?'':'<button id="addRead" class="ghost">Añadir «Leer» a mis hábitos</button>'}`;
+    const setPage=p=>{p=Math.max(0,Math.min(b.pages,Math.round(p)));const d=p-b.page;if(d>0){b.log[back(0)]=(b.log[back(0)]||0)+d;autoHabit(/le[ec]r|lectura/)}b.page=p;
+      if(p>=b.pages){b.done=back(0);burst($('#bSet')||document.body,'#ffc93c')}lset();renderLeer()};
+    box.querySelectorAll('[data-pp]').forEach(x=>x.onclick=()=>setPage(b.page+ +x.dataset.pp));
+    $('#bSet').onclick=()=>{const v=+$('#bPage').value;if(v)setPage(v)};
+    $('#bWrite').onclick=()=>{lsub='esc';wm='libre';customP=`Cuenta con tus palabras lo que has leído hoy de «${b.title}» y qué te ha removido.`;renderLetras();renderModes();renderEditor();$('#editor').scrollIntoView({behavior:'smooth'})};
+    $('#bDrop').onclick=e=>{const x=e.currentTarget;if(!x.dataset.sure){x.dataset.sure=1;x.textContent='¿Lo dejas? Sin culpa';return}b.dropped=back(0);lset();renderLeer()};
+    $('#qList').innerHTML=(b.quotes||[]).map((q,i)=>`<li><span>«${esc(q)}»</span><button class="x" data-qd="${i}" aria-label="Quitar">${XI}</button></li>`).join('');
+  }
+  const ar=$('#addRead');if(ar)ar.onclick=()=>{const h={id:uidGen(),name:'Leer',min:'10 páginas',kind:'build',on:true,ord:S.habits.length,log:{},won:0,icon:'book',color:'#22a868'};S.habits.push(h);saveH(h);renderHoy();renderLeer()};
+  const fin=S.books.filter(x=>x.done);$('#shelfP').textContent=fin.length?`${fin.length} ${fin.length===1?'libro terminado':'libros terminados'}. Cada uno cuenta.`:'Aquí irán los libros que termines.';
+  $('#shelf').innerHTML=fin.slice().reverse().map(x=>`<div style="background:${x.color}"><span>${esc(x.title)}</span><small>${esc(x.author||'')}</small></div>`).join('');
+}
+$('#qForm').onsubmit=e=>{e.preventDefault();const b=curBook(),t=$('#qIn').value.trim();if(!b||!t)return;(b.quotes=b.quotes||[]).unshift(t);$('#qIn').value='';lset();renderBook()};
+$('#qList').onclick=e=>{const x=e.target.closest('[data-qd]');const b=curBook();if(!x||!b)return;b.quotes.splice(+x.dataset.qd,1);lset();renderBook()};
+function renderLeer(){renderBook()}
+function renderLetras(){[...$('#lseg').children].forEach(x=>x.classList.toggle('on',x.dataset.l===lsub));$('#l-esc').hidden=lsub!=='esc';$('#l-leer').hidden=lsub!=='leer'}
+$('#lseg').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;lsub=b.dataset.l;renderLetras()};
+renderWord();renderModes();renderEditor();renderLetras();
 
 /* ---------- copia de seguridad ---------- */
 function openBk(){cur=null;$('#shBody').innerHTML=`<h2>Copia de seguridad</h2><p class="mut sm" style="margin-top:6px">Tus datos viven en este dispositivo. Descarga una copia de vez en cuando, o pásalos a otro móvil importándola allí.</p>
@@ -523,10 +667,10 @@ function openBk(){cur=null;$('#shBody').innerHTML=`<h2>Copia de seguridad</h2><p
 <label class="fld">Restaurar desde una copia<input type="file" id="bkIn" accept="application/json,.json"></label><p class="sm mut" id="bkMsg" style="margin-top:10px"></p>
 <button style="width:100%;margin-top:14px" data-done>Cerrar</button>`;
   const sc=$('#scrim'),sh=$('#sheet');sc.hidden=false;sh.hidden=false;requestAnimationFrame(()=>{sc.classList.add('open');sh.classList.add('open')});
-  $('#bkOut').onclick=()=>{const blob=new Blob([JSON.stringify({app:'chispa',v:1,at:new Date().toISOString(),habits:S.habits,inbox:S.inbox,meta:S.meta,moods:S.moods},null,1)],{type:'application/json'});
+  $('#bkOut').onclick=()=>{const blob=new Blob([JSON.stringify({app:'chispa',v:1,at:new Date().toISOString(),habits:S.habits,inbox:S.inbox,meta:S.meta,moods:S.moods,writes:S.writes,books:S.books},null,1)],{type:'application/json'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='chispa-copia-'+back(0)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);$('#bkMsg').textContent='Copia descargada.'};
   $('#bkIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!=='chispa')throw 0;
-    S.habits=d.habits||[];S.inbox=d.inbox||[];S.meta=d.meta||{reasons:[]};S.moods=d.moods||[];lset();renderAll();$('#bkMsg').textContent='Restaurado: '+S.habits.length+' hábitos.'}catch(err){$('#bkMsg').textContent='Ese archivo no es una copia de Chispa.'}}}
+    S.habits=d.habits||[];S.inbox=d.inbox||[];S.meta=d.meta||{reasons:[]};S.moods=d.moods||[];S.writes=d.writes||[];S.books=d.books||[];lset();renderAll();$('#bkMsg').textContent='Restaurado: '+S.habits.length+' hábitos.'}catch(err){$('#bkMsg').textContent='Ese archivo no es una copia de Chispa.'}}}
 $('#openBk').onclick=openBk;
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 route();drawT();renderSteps();renderInts();nextSpark();renderAll();connect();

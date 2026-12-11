@@ -5,6 +5,7 @@ Hábitos, foco y creatividad para mentes que se saturan. App web instalable (PWA
 - **Hoy**: hábitos con versión mínima, racha flexible (solo se rompe con dos fallos seguidos), semana con anillos, contador para dejar de fumar con respiración guiada para los antojos.
 - **Foco**: temporizador 5/15/25/45, aparcar pensamientos, trocear tareas.
 - **Sentir**: registro emocional con palabras precisas y una idea musical para cada emoción.
+- **Letras**: palabra del día, escritura libre, diálogo interno, una idea en tres formas, retos con restricción, cuaderno; lectura con libro actual, páginas por día, frases subrayadas y estantería.
 - **Chispa**: retos creativos de menos de 10 minutos.
 
 Los datos se guardan en el propio dispositivo. Toca el logo para descargar o restaurar una copia de seguridad.
