@@ -8,7 +8,9 @@ Hábitos, foco y creatividad para mentes que se saturan. App web instalable (PWA
 - **Letras**: palabra del día, escritura libre, diálogo interno, una idea en tres formas, retos con restricción, cuaderno; lectura con libro actual, páginas por día, frases subrayadas y estantería.
 - **Chispa**: retos creativos de menos de 10 minutos.
 
-Los datos se guardan en el propio dispositivo. Toca el logo para descargar o restaurar una copia de seguridad.
+Extras: modo día malo, revisión semanal, ánimo × hábitos, registro de gimnasio con progreso, dinero ahorrado al dejar de fumar, metrónomo y piezas de piano, tarjetas de francés con repaso espaciado, sonido de fondo para concentrarse, grabadora de ideas musicales.
+
+Los datos se guardan en el propio dispositivo y, si conectas un token de GitHub con permiso `gist`, se sincronizan en un gist privado. Toca el logo para descargar o restaurar una copia de seguridad.
 
 ## Publicar
 Settings → Pages → Deploy from a branch → `main` / root. Queda en `https://pablolaraj8-stack.github.io/chispa/`.
