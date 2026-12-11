@@ -407,7 +407,7 @@ h2.pt{margin-top:8px}
 .tkl li.late{background:color-mix(in srgb,#e5484d 10%,var(--soft))}
 </style>
 <style>
-#hero,#nowBox,#taskBox,#limitHint,#dayNote{display:none!important}
+#hero,#nowBox,#taskBox,#limitHint,#dayNote,#parked{display:none!important}
 #grid{display:block;margin-top:12px}#grid>.quit{margin-top:12px}
 .agenda{background:var(--card);border-radius:26px;padding:16px 14px 10px;box-shadow:var(--sh);border:1px solid var(--line)}
 .aghd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 4px 6px}.aghd h2{font-size:22px}
@@ -526,7 +526,7 @@ const DOTS=sv('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="1
 
 const S={habits:[],inbox:[],meta:{reasons:[]},moods:[],writes:[],books:[],toread:[],gym:{tpl:{},sessions:[]},cards:[],piano:{pieces:[],log:{}},reviews:[],updated:0,ready:false};
 let db=null,uid=null,remote=false,sample=null,sel=back(0);
-const LK='chispa.v1',APPV='16',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks'];
+const LK='chispa.v1',APPV='17',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks'];
 function writeLocal(){const o={updated:S.updated||0};K.forEach(k=>o[k]=S[k]);try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
 function lset(){S.updated=Date.now();writeLocal();syncSoon()}
 function lget(){try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}}
