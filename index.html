@@ -497,7 +497,7 @@ const DOTS=sv('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="1
 
 const S={habits:[],inbox:[],meta:{reasons:[]},moods:[],writes:[],books:[],toread:[],gym:{tpl:{},sessions:[]},cards:[],piano:{pieces:[],log:{}},reviews:[],updated:0,ready:false};
 let db=null,uid=null,remote=false,sample=null,sel=back(0);
-const LK='chispa.v1',APPV='12',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks'];
+const LK='chispa.v1',APPV='13',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks'];
 function writeLocal(){const o={updated:S.updated||0};K.forEach(k=>o[k]=S[k]);try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
 function lset(){S.updated=Date.now();writeLocal();syncSoon()}
 function lget(){try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}}
@@ -1180,9 +1180,10 @@ function openHabits(){const L=S.habits.slice().sort((a,b)=>(b.on-a.on)||(a.time|
 /* ===================== TRABAJO: turnos que mueven tus hábitos ===================== */
 const t2m=t=>{const [a,b]=(t||'0:0').split(':').map(Number);return a*60+(b||0)},m2t=m=>{m=Math.max(0,Math.min(1439,Math.round(m)));return pad(Math.floor(m/60))+':'+pad(m%60)};
 function shiftOf(k){const w=S.work&&S.work.shifts&&S.work.shifts[k];return w&&!w.off&&w.segs&&w.segs.length?w:null}
-function effTime(h,k){k=k||sel;const sh=shiftOf(k),w=h.when||'auto';if(!sh)return h.time||'';const s=t2m(sh.segs[0][0]),e=t2m(sh.segs[sh.segs.length-1][1]);
-  if(w==='before')return m2t(s-60);if(w==='after')return m2t(e+30);if(!h.time||w==='fixed')return h.time||'';
-  const t=t2m(h.time);if(sh.segs.some(([a,b])=>t>=t2m(a)-30&&t<t2m(b)+15))return m2t(e+30);return h.time}
+const commute=()=>{const c=S.work&&S.work.commute;return c==null||c===''?35:Math.max(0,Math.min(180,+c||0))};
+function effTime(h,k){k=k||sel;const cm=commute();const sh=shiftOf(k),w=h.when||'auto';if(!sh)return h.time||'';const s=t2m(sh.segs[0][0]),e=t2m(sh.segs[sh.segs.length-1][1]);
+  if(w==='before')return m2t(s-cm-60);if(w==='after')return m2t(e+cm+10);if(!h.time||w==='fixed')return h.time||'';
+  const t=t2m(h.time);if(t>=s-cm-30&&t<e+cm+10)return m2t(e+cm+10);return h.time}
 const segTxt=w=>w.segs.map(([a,b])=>a+'–'+b).join(' y ');
 function workLine(){const el=$('#workLine');if(!el)return;const w=S.work&&S.work.shifts&&S.work.shifts[sel];const td=sel===back(0);
   el.innerHTML=w?(w.off?`<span class="wl off">${td?'Hoy libras':'Ese día librabas'}</span>`:`<span class="wl">${td?'Hoy trabajas':'Trabajabas'} ${esc(segTxt(w))}</span>`):''}
@@ -1195,7 +1196,7 @@ const WPROMPT='Te paso la foto de mi horario de trabajo. Léela y devuélveme SO
 let WK=0,WE=null;
 function openWork(){ensure();panel(workHTML());}
 function workHTML(){const mon=monday(WK),days=[...Array(7)].map((_,i)=>kd(mon,-i)),pats=patterns();
-  return `<h2>Mi trabajo</h2><p class="mut sm" style="margin-top:4px">Tus turnos mueven solos las horas de tus hábitos: si un aviso cae en horario de trabajo, pasa a 30 minutos después de salir.</p>
+  return `<h2>Mi trabajo</h2><p class="mut sm" style="margin-top:4px">Tus turnos mueven solos tus hábitos y tus tareas: nada cae mientras trabajas ni mientras vas o vuelves.</p><label class="fld">Trayecto de ida (y de vuelta), en minutos<input inputmode="numeric" id="wkCm" value="${commute()}"></label>
   <div class="seg2 two2" style="margin-top:14px"><button data-wk="0" class="${WK===0?'on':''}">Esta semana</button><button data-wk="1" class="${WK===1?'on':''}">La que viene</button></div>
   <div class="shifts">${days.map(k=>{const w=S.work.shifts[k],d=new Date(k+'T12:00'),lab=w?(w.off?'Libre':segTxt(w)):'Sin poner';
     return `<div class="shr${k===back(0)?' today':''}"><button class="shb" data-se="${k}"><span class="d"><b>${d.toLocaleDateString('es-ES',{weekday:'short'}).replace('.','')}</b>${d.getDate()}</span><span class="v ${w?(w.off?'off':'on'):''}">${esc(lab)}</span>${sv('<path d="M6 9l6 6 6-6"/>')}</button>
@@ -1205,6 +1206,7 @@ function workHTML(){const mon=monday(WK),days=[...Array(7)].map((_,i)=>kd(mon,-i
     <button class="mini2" id="wkCopy" style="margin-top:10px">Copiar mensaje para Claude</button><textarea id="wkPaste" rows="4" placeholder="CHISPA-TURNOS&#10;2026-12-14 10:00-18:00&#10;2026-12-15 libre" style="margin-top:10px;font-size:14px"></textarea>
     <button class="pri" id="wkImp" style="width:100%;margin-top:8px">Importar turnos</button><p class="sm" id="wkMsg" style="margin-top:8px;font-weight:700"></p></div>
   <button style="width:100%;margin-top:14px" data-done>Cerrar</button>`}
+$('#sheet').addEventListener('change',e=>{if(e.target.id==='wkCm'){S.work.commute=Math.max(0,Math.min(180,+e.target.value||0));lset();renderHoy()}});
 function rerW(){const sh=$('#sheet'),st=sh.scrollTop;$('#shBody').innerHTML=workHTML();sh.scrollTop=st}
 $('#sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!$('.shifts'))return;const d=b.dataset;
   if(d.wk!=null){WK=+d.wk;WE=null;rerW()}
@@ -1252,7 +1254,7 @@ function splitTasks(txt){return txt.split(/\n|;|\.\s+|\s*,?\s+y\s+(?:también|ta
 
 /* planificador: el primer hueco libre antes de la fecha límite */
 const DAYSTART=8*60+30,DAYEND=23*60+30;
-function busyOf(k){const b=[],w=shiftOf(k);if(w)w.segs.forEach(([a,z])=>b.push([t2m(a)-45,t2m(z)+30]));
+function busyOf(k){const b=[],w=shiftOf(k);if(w){const cm=commute();b.push([t2m(w.segs[0][0])-cm-10,t2m(w.segs[w.segs.length-1][1])+cm+5])}
   S.habits.forEach(h=>{if(h.on&&h.kind!=='quit'&&sched(h,k)&&!isDone(h,k)){const et=effTime(h,k);if(et){const m=t2m(et);b.push([m,m+(toolType(h)==='gym'?90:30)])}}});return b}
 function planTasks(){ensure();const now=new Date(),nm=now.getHours()*60+now.getMinutes(),occ={},get=k=>occ[k]=occ[k]||busyOf(k);
   const open=S.tasks.filter(t=>!t.done);open.forEach(t=>{t.slot=null;t.late=false});
