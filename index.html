@@ -432,7 +432,9 @@ h2.pt{margin-top:8px}
 .x3{grid-template-columns:repeat(3,minmax(0,1fr))}.x3 button{min-height:48px}
 .week{margin:14px 0 4px}
 </style>
-<style>.yog button.on{background:#7b8794;color:#fff}.yog button.on span{color:rgba(255,255,255,.85)}</style>
+<style>.yog button.on{background:#7b8794;color:#fff}.yog button.on span{color:rgba(255,255,255,.85)}
+.restl .opt{min-height:34px;padding:0 12px;margin:6px 6px 0 0;font-size:13px;border-radius:99px;background:var(--soft)}
+</style>
 <style>
 /* ===== capa de pulido ===== */
 body{background:radial-gradient(900px 420px at -10% -8%,color-mix(in srgb,#ff6b4a 13%,transparent),transparent 70%),radial-gradient(800px 380px at 110% -5%,color-mix(in srgb,#ffc93c 15%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
@@ -1358,7 +1360,7 @@ function renderAgenda(){const k=sel,today=back(0),fut=k>today,{items,rest}=agend
     if(x.type==='h'){const h=x.h,pl=planOf(h,k),st=streak(h);return `<li class="ag${x.done?' done':''}${now?' now':''}" style="--c:${colOf(h)}"><span class="at">${x.tm||'—'}</span><button class="bd" data-tool="${esc(h.id)}"><span class="ic2 c">${sv(ICONS[icOf(h)])}</span><span><b>${esc(h.name)}${pl?' · '+esc(pl):''}</b><em>${esc(h.min)}${st>1?` · ${FLAME.replace('<svg','<svg class="fl2"')}${st}`:''}</em></span>${tag}</button>${fut?'':`<button class="ck" data-tog="${esc(h.id)}" aria-pressed="${x.done}" aria-label="Hecho: ${esc(h.name)}">${CHECK}</button>`}</li>`}
     const t=x.t;return `<li class="ag tsk${x.done?' done':''}${now?' now':''}${t.late?' late':''}"><span class="at">${x.tm||''}</span><button class="bd" data-task="${esc(t.id)}"><span class="ic2 t">${sv('<path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/>')}</span><span><b>${esc(t.title)}</b><em>${x.done?'Hecha':`unos ${t.est} min${t.due&&!t.time?' · '+esc(dueLab(t.due)):''}${t.late?' · no llega a tiempo':''}${t.clash?' · coincide con el turno':''}`}</em></span>${tag}</button>${x.done?`<button class="ck on" data-tku="${esc(t.id)}" aria-label="Deshacer">${CHECK}</button>`:`<button class="ck" data-tkd="${esc(t.id)}" aria-label="Hecho: ${esc(t.title)}">${CHECK}</button>`}</li>`};
   const list=items.length?`<ul class="agl">${items.map(row).join('')}</ul>`:`<p class="mut" style="padding:8px 4px">${fut?'Nada previsto todavía.':'Nada para este día.'}</p>`;
-  const restL=rest.length?`<p class="restl">Descanso: ${rest.map(h=>esc(h.name)).join(', ')}</p>`:'';
+  const restL=rest.length?(bad?`<p class="restl">Día malo: con una de estas basta, si te apetece. ${rest.map(h=>`<button class="opt" data-tool="${esc(h.id)}">${esc(h.name)}</button>`).join('')}</p>`:`<p class="restl">Descanso: ${rest.map(h=>esc(h.name)).join(', ')}</p>`):'';
   return `<div class="agenda">${head}${list}${restL}</div>`}
 
 /* ---------- copia de seguridad ---------- */
