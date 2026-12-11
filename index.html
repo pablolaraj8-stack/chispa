@@ -124,7 +124,15 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 .steps label{display:flex;gap:12px;align-items:center;flex:1;cursor:pointer}.steps label input{width:24px;height:24px;flex:none;accent-color:var(--acc);padding:0}.steps .ok span{text-decoration:line-through;color:var(--mut)}
 .ghost{width:100%;margin-top:8px;background:transparent;border:2px dashed var(--line)}
 </style>
+<section id="v-ideas" hidden>
+  <h2 class="pt">Ideas</h2><p class="mut sm" style="margin-top:4px">Frases sueltas, sin ordenar. Al acabar la semana las revisamos y vemos cuáles merecen la pena.</p>
+  <form id="ideaF" class="cap ideacap"><textarea id="ideaIn" rows="1" placeholder="Apunta una idea…" aria-label="Nueva idea" enterkeyhint="send"></textarea><button class="pri" id="ideaGo" aria-label="Guardar idea"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></form>
+  <div id="ideaRev"></div>
+  <div id="ideaList"></div>
+</section>
+
 <section id="v-foco" hidden>
+  <button class="mini2" id="focoBack" style="margin:8px 0 10px">← Volver</button>
   <div class="fstage" id="stage">
     <input id="task" placeholder="¿Qué es lo único que vas a hacer?" aria-label="Tarea">
     <div class="bigring"><svg viewBox="0 0 200 200"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc93c"/><stop offset="1" stop-color="#ff6b4a"/></linearGradient></defs><circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="10"/><circle id="rFg" cx="100" cy="100" r="90" fill="none" stroke="url(#gr)" stroke-width="10" stroke-linecap="round" stroke-dasharray="565.5" stroke-dashoffset="0"/></svg><div><div id="rTime">05:00</div><div id="rSub">Solo empezar</div></div></div>
@@ -275,7 +283,7 @@ nav a.on{opacity:1;background:rgba(127,127,127,.22)}nav a.on svg{color:#ffc93c}
 </style>
 <nav id="nav">
   <a href="#hoy" data-t="hoy"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M14 16.5l2 2 3.5-4"/></svg>Hoy</a>
-  <a href="#foco" data-t="foco"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>Foco</a>
+  <a href="#ideas" data-t="ideas"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Ideas</a>
   <a href="#crear" data-t="crear"><svg class="i" viewBox="0 0 24 24"><path d="M12 2l2.2 7.2L21 12l-6.8 2.6L12 22l-2.2-7.4L3 12l6.8-2.8z"/></svg>Crear</a>
   <a href="#yo" data-t="yo"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Tú</a>
 </nav>
@@ -373,7 +381,7 @@ h2.pt{margin-top:8px}
 
 .yog button{background:var(--card);box-shadow:var(--sh);text-align:left;display:grid;gap:2px;padding:16px;min-height:76px;border-radius:22px}.yog b{font-size:17px;font-weight:900}.yog span{font-size:13px;color:var(--mut);font-weight:600}
 .yh{margin-top:22px}
-.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.tools button{background:var(--card);box-shadow:var(--sh);display:grid;justify-items:center;gap:6px;padding:14px 4px;min-height:84px;font-size:13px;border-radius:20px}.tools svg.i{width:26px;height:26px;color:var(--acc)}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px;margin-top:10px}.tools button{background:var(--card);box-shadow:var(--sh);display:grid;justify-items:center;gap:6px;padding:14px 4px;min-height:84px;font-size:13px;border-radius:20px}.tools svg.i{width:26px;height:26px;color:var(--acc)}
 #y-ins>.card,#y-ideas>.card{margin-top:16px}
 .hlist{display:grid;gap:8px;margin-top:14px}.hrow2{--c:#ff6b4a;display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);padding:10px 14px 10px 10px;border-radius:18px;min-height:64px}.hrow2 .ic{width:42px;height:42px;border-radius:14px;background:var(--c);color:#fff;display:grid;place-items:center;flex:none}.hrow2>span:nth-child(2){flex:1;display:grid}.hrow2 b{font-weight:900}.hrow2 em{font-style:normal;font-size:13px;color:var(--mut);font-weight:600}.hrow2.off{opacity:.55}
 .med{display:grid;justify-items:center;gap:8px;margin-top:14px;background:linear-gradient(160deg,#16303a,#141218);color:#fff;border-radius:28px;padding:28px 18px;text-align:center}
@@ -436,6 +444,17 @@ h2.pt{margin-top:8px}
 .restl .opt{min-height:34px;padding:0 12px;margin:6px 6px 0 0;font-size:13px;border-radius:99px;background:var(--soft)}
 
 .cap.hint{animation:hint 1.2s ease 2}@keyframes hint{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 35%,transparent)}}
+</style>
+<style>
+#y-ideas{display:none}
+.ideacap{align-items:flex-end;margin-top:14px}.ideacap textarea{flex:1;background:transparent;border:0;resize:none;padding:11px 10px;font-size:16px;line-height:1.4;min-height:46px}.ideacap textarea:focus-visible{outline:0}
+.irev{display:flex;align-items:center;gap:12px;margin-top:14px;background:var(--card);border-radius:22px;padding:14px 16px;box-shadow:var(--sh)}.irev>div{flex:1;display:grid;gap:2px}.irev b{font-weight:900}.irev span{font-size:13px;color:var(--mut);font-weight:600}
+.irev button{flex:none;font-size:14px;background:var(--ink);color:var(--bg)}.irev.hl{background:var(--ink);color:var(--bg)}.irev.hl span{color:inherit;opacity:.75}.irev.hl button{background:#ffc93c;color:#1d1c22}
+.igrp{margin-top:18px}.igh{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px}.igh b{font-size:15px;font-weight:900}
+.ilst{list-style:none;margin:0;padding:0;display:grid;gap:8px}.ilst li{background:var(--card);border-radius:18px;padding:12px 12px 10px 14px;box-shadow:var(--sh)}
+.itx p{font-weight:700;line-height:1.4;white-space:pre-wrap}.itx span{font-size:12px;color:var(--mut);font-weight:600}
+.ist{display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap}.ist button{min-height:32px;padding:0 10px;font-size:12px;border-radius:99px;background:var(--soft);color:var(--mut)}.ist button.on{background:var(--sc);color:#fff}.ist .x{margin-left:auto;width:32px;padding:0;background:transparent}
+.revtx{white-space:pre-wrap;background:var(--card);border-radius:18px;padding:16px;margin-top:12px;line-height:1.55;font-weight:600;font-size:15px}
 </style>
 <style>
 /* ===== capa de pulido ===== */
@@ -528,7 +547,7 @@ const DOTS=sv('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="1
 
 const S={habits:[],inbox:[],meta:{reasons:[]},moods:[],writes:[],books:[],toread:[],gym:{tpl:{},sessions:[]},cards:[],piano:{pieces:[],log:{}},reviews:[],updated:0,ready:false};
 let db=null,uid=null,remote=false,sample=null,sel=back(0);
-const LK='chispa.v1',APPV='20',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks'];
+const LK='chispa.v1',APPV='21',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks'];
 function writeLocal(){const o={updated:S.updated||0};K.forEach(k=>o[k]=S[k]);try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
 function lset(){S.updated=Date.now();writeLocal();syncSoon()}
 function lget(){try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}}
@@ -738,7 +757,7 @@ $('#pres').onclick=e=>{const b=e.target.closest('button');if(!b)return;mins=+b.d
 try{$('#task').value=localStorage.getItem('chispa.task')||''}catch(e){}
 $('#task').oninput=()=>{try{localStorage.setItem('chispa.task',$('#task').value)}catch(e){}};
 const XI=sv('<path d="M6 6l12 12M18 6L6 18"/>');
-function addInbox(t,k){t=t.trim();if(!t)return;S.inbox.unshift({id:uidGen(),t,k,ts:Date.now()});saveInbox();renderInbox()}
+function addInbox(t,k){t=t.trim();if(!t)return;S.inbox.unshift({id:uidGen(),t,k,ts:Date.now()});saveInbox();renderInbox();renderIdeas()}
 function renderInbox(){const li=x=>`<li data-i="${esc(x.id)}"><span>${x.k==='pens'?'<span class="mut sm">Aparcado · </span>':''}${esc(x.t)}</span><button class="x" data-rm aria-label="Quitar">${XI}</button></li>`;
   $('#pList').innerHTML=S.inbox.filter(x=>x.k==='pens').slice(0,6).map(x=>li({...x,k:''})).join('');
   $('#iList').innerHTML=S.inbox.length?S.inbox.slice(0,40).map(li).join(''):'<li class="mut sm">Aún vacío.</li>'}
@@ -807,10 +826,10 @@ $('#askS').onclick=async()=>{const b=$('#askS');b.disabled=true;b.textContent='P
   b.disabled=false;b.textContent='Que la invente Claude'};
 
 /* ---------- navegación ---------- */
-const TABS=['hoy','foco','crear','yo'],ALIAS={sentir:['crear','sentir'],chispa:['crear','chispa'],escribir:['crear','escribir'],letras:['yo',''],leer:['yo','']};
+const TABS=['hoy','ideas','crear','yo','foco'],ALIAS={sentir:['crear','sentir'],chispa:['crear','chispa'],escribir:['crear','escribir'],letras:['yo',''],leer:['yo','']};
 function route(){let t=location.hash.slice(1);if(ALIAS[t]){if(ALIAS[t][1]){csub=ALIAS[t][1];renderCrear()}t=ALIAS[t][0]}if(!TABS.includes(t))t='hoy';TABS.forEach(x=>{$('#v-'+x).hidden=x!==t});document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));window.scrollTo(0,0)}
 addEventListener('hashchange',route);
-function renderAll(){ensure();renderHoy();renderInbox();renderMoods();renderNb();renderLeer();renderIns();renderRec();renderFr();renderPiano();renderMt()}
+function renderAll(){ensure();renderIdeas();renderHoy();renderInbox();renderMoods();renderNb();renderLeer();renderIns();renderRec();renderFr();renderPiano();renderMt()}
 
 /* ---------- LETRAS ---------- */
 const WORDS=[['Efímero','Que dura muy poco.'],['Sosiego','Tranquilidad, serenidad.'],['Inefable','Que no se puede explicar con palabras.'],['Arrebol','Color rojo de las nubes iluminadas por el sol.'],['Ensimismarse','Sumirse en uno mismo, abstraerse de lo que pasa alrededor.'],['Serendipia','Hallazgo valioso que aparece por casualidad.'],['Vislumbrar','Ver algo de forma tenue; empezar a intuirlo.'],['Quimera','Algo que se imagina como posible y no lo es.'],['Taciturno','Callado, silencioso; a menudo triste.'],['Resquicio','Abertura estrecha; una pequeña oportunidad.'],['Evocar','Traer algo a la memoria o a la imaginación.'],['Fulgor','Resplandor con luz propia.'],['Desasosiego','Inquietud, falta de calma.'],['Mesura','Moderación, medida en lo que se hace o dice.'],['Recóndito','Muy escondido, oculto y reservado.'],['Elocuente','Que habla o escribe de forma que convence o conmueve.'],['Bruma','Niebla, sobre todo la del mar.'],['Vehemente','Que actúa o habla con mucha intensidad.'],['Lánguido','Débil, sin energía, decaído.'],['Etéreo','Sutil, vaporoso, casi sin cuerpo.'],['Atisbar','Mirar con cuidado; ver algo a lo lejos o a medias.'],['Templanza','Moderación y serenidad ante los impulsos.'],['Acuciante','Urgente, que apremia.'],['Ímpetu','Fuerza y energía con que empieza algo.'],['Nostalgia','Pena por algo querido que está lejos o ya pasó.'],['Abismarse','Entregarse por completo a una idea o sentimiento.'],['Ufano','Orgulloso y satisfecho de algo.'],['Sempiterno','Que dura para siempre.'],['Melancolía','Tristeza vaga y profunda, sin causa concreta.'],['Ensueño','Fantasía o ilusión, como soñar despierto.']];
@@ -1145,7 +1164,7 @@ function restructure(){const main=$('main'),take=(sel)=>{const el=$(sel);return 
   const vy=document.createElement('section');vy.id='v-yo';vy.hidden=true;
   vy.innerHTML=`<h2 class="pt">Tú</h2><p class="mut sm" style="margin-top:4px">Tu progreso, tus cosas y tus ajustes.</p>
    <div class="yog"><button id="yWork"><b>Mi trabajo</b><span>Turnos de la semana</span></button><button id="yWeek"><b>Mi semana</b><span>Revisión y progreso</span></button><button id="yHab"><b>Mis hábitos</b><span>Horas, días y aparcados</span></button><button id="yBk"><b>Copia y sincronización</b><span>Tus datos a salvo</span></button><button id="yBad"><b>Día malo</b><span id="yBadS">Hoy solo una cosa</span></button></div>
-   <h3 class="yh">Herramientas</h3><div class="tools"><button data-raw="piano">${sv(ICONS.piano)}Metrónomo</button><button data-raw="fr">${sv(ICONS.lang)}Francés</button><button data-raw="med">${sv(ICONS.lotus)}Meditar</button><button data-raw="rec">${sv(ICONS.music)}Grabadora</button></div>
+   <h3 class="yh">Herramientas</h3><div class="tools"><button data-raw="foco">${sv('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>')}Temporizador</button><button data-raw="piano">${sv(ICONS.piano)}Metrónomo</button><button data-raw="fr">${sv(ICONS.lang)}Francés</button><button data-raw="med">${sv(ICONS.lotus)}Meditar</button><button data-raw="rec">${sv(ICONS.music)}Grabadora</button></div>
    <div id="y-ins"></div><h3 class="yh">Lectura</h3><div id="y-leer"></div><div id="y-ideas"></div>`;
   main.appendChild(vy);
   const dock=document.createElement('div');dock.id='dock';dock.hidden=true;document.body.appendChild(dock);
@@ -1162,7 +1181,7 @@ function restructure(){const main=$('main'),take=(sel)=>{const el=$(sel);return 
   ['#v-sentir','#v-chispa','#v-letras'].forEach(s=>$(s)?.remove());
   $('#cseg').onclick=e=>{const b=e.target.closest('[data-c]');if(b){csub=b.dataset.c;renderCrear()}};
   $('#yWeek').onclick=openWeek;$('#yBad').onclick=()=>{const k=back(0);S.meta.bad=S.meta.bad||{};if(S.meta.bad[k])delete S.meta.bad[k];else S.meta.bad[k]=1;saveMeta();renderHoy();yBad();location.hash='#hoy'};$('#yWork').onclick=openWork;$('#yHab').onclick=openHabits;$('#yBk').onclick=openBk;
-  vy.querySelector('.tools').onclick=e=>{const b=e.target.closest('[data-raw]');if(b)openRaw(b.dataset.raw)};
+  vy.querySelector('.tools').onclick=e=>{const b=e.target.closest('[data-raw]');if(!b)return;if(b.dataset.raw==='foco'){location.hash='#foco';return}openRaw(b.dataset.raw)};
   renderCrear()}
 function yBad(){const b=$('#yBad');if(!b)return;const on=!!(S.meta.bad&&S.meta.bad[back(0)]);b.classList.toggle('on',on);$('#yBadS').textContent=on?'Activado hoy · toca para quitar':'Hoy solo una cosa'}
 function renderCrear(){[...$('#cseg').children].forEach(x=>x.classList.toggle('on',x.dataset.c===csub));['sentir','escribir','chispa'].forEach(k=>{$('#c-'+k).hidden=k!==csub})}
@@ -1376,6 +1395,40 @@ function renderAgenda(){const k=sel,today=back(0),fut=k>today,{items,rest}=agend
   const restL=rest.length?(bad?`<p class="restl">Día malo: con una de estas basta, si te apetece. ${rest.map(h=>`<button class="opt" data-tool="${esc(h.id)}">${esc(h.name)}</button>`).join('')}</p>`:`<p class="restl">Descanso: ${rest.map(h=>esc(h.name)).join(', ')}</p>`):'';
   return `<div class="agenda">${head}${list}${restL}</div>`}
 
+/* ===================== IDEAS ===================== */
+const IST={v:['Viable','#22a868'],e:['Explorar','#ffb020'],a:['Aparcar','#7b8794']};
+function wkStart(ts){const d=new Date(ts);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return ds(d)}
+function ideasOf(){ensure();return S.inbox.filter(x=>x.k==='idea'||x.k==='pens').sort((a,b)=>b.ts-a.ts)}
+function renderIdeas(){const box=$('#ideaList');if(!box)return;const L=ideasOf(),thisW=wkStart(Date.now()),wk=L.filter(x=>wkStart(x.ts)===thisW),groups={};
+  L.forEach(x=>{const w=wkStart(x.ts);(groups[w]=groups[w]||[]).push(x)});
+  const dw=new Date().getDay(),rev=(S.meta.ideaRev||{})[thisW];
+  $('#ideaRev').innerHTML=`<div class="irev${(dw===0||dw===6)&&wk.length&&!rev?' hl':''}"><div><b>Revisión de la semana</b><span>${wk.length?`${wk.length} idea${wk.length===1?'':'s'} esta semana. ${rev?'Ya revisadas.':dw===0||dw===6?'Toca revisarlas.':'El domingo las ordenamos.'}`:'Cuando apuntes ideas, el domingo las ordenamos y vemos cuáles merecen la pena.'}</span></div>${wk.length?`<button id="ideaCopy">${rev?'Volver a revisar':'Revisar con Claude'}</button>`:''}</div>`;
+  box.innerHTML=Object.keys(groups).sort().reverse().map(w=>{const end=kd(w,-6),r=(S.meta.ideaRev||{})[w];return `<div class="igrp"><div class="igh"><b>${w===thisW?'Esta semana':w===kd(thisW,7)?'La semana pasada':'Semana del '+fmt(w)}</b>${r?`<button class="mini2" data-irv="${w}">Ver revisión</button>`:''}</div>
+    <ul class="ilst">${groups[w].map(x=>`<li data-i="${esc(x.id)}"><div class="itx"><p>${esc(x.t)}</p><span>${new Date(x.ts).toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})}${x.k==='pens'?' · desde Foco':''}</span></div>
+      <div class="ist">${Object.entries(IST).map(([k,[n,c]])=>`<button data-is="${k}" class="${x.st===k?'on':''}" style="--sc:${c}">${n}</button>`).join('')}<button class="x" data-irm aria-label="Borrar">${XI}</button></div></li>`).join('')}</ul></div>`}).join('')||'<p class="mut" style="padding:6px 2px">Aún no hay ideas. Escribe cualquier cosa: una frase suelta vale.</p>';
+  const c=$('#ideaCopy');if(c)c.onclick=()=>openIdeaRev(thisW)}
+function ideaPrompt(w){const L=ideasOf().filter(x=>wkStart(x.ts)===w);
+  return `Estas son las ideas que he apuntado esta semana (del ${fmt(w)} al ${fmt(kd(w,-6))}). Son frases sueltas. Organízalas por temas, junta las que se repitan y, para cada una, dime en pocas líneas: qué es en realidad, si es viable para mí ahora (sí / explorar / aparcar), qué haría falta (tiempo, dinero, conocimientos), qué impacto tendría y un primer paso concreto de menos de 30 minutos. Termina con las 3 que más merecen la pena esta semana.\n\n${L.map(x=>'- '+x.t).join('\n')}`}
+function openIdeaRev(w){const r=(S.meta.ideaRev||{})[w]||'';
+  panel(`<h2>Revisión de ideas</h2><p class="mut sm" style="margin-top:4px">Semana del ${fmt(w)}. Claude las ordena por temas y te dice la viabilidad de cada una.</p>
+  <ol class="sm steps2"><li>Pulsa <b>Copiar para Claude</b>.</li><li>Pégalo en Claude y envíalo.</li><li>Copia la respuesta y pégala abajo para guardarla con tus ideas.</li></ol>
+  <button class="pri" id="irCopy" style="width:100%;margin-top:12px">Copiar para Claude</button>
+  <label class="fld">La revisión de Claude<textarea id="irTxt" rows="8" placeholder="Pega aquí la respuesta">${esc(r)}</textarea></label>
+  <p class="sm mut" style="margin-top:6px">Luego marca cada idea en la lista como Viable, Explorar o Aparcar.</p>
+  <button class="pri" id="irSave" style="width:100%;margin-top:12px">Guardar revisión</button><button style="width:100%;margin-top:8px" data-done>Cerrar</button>`);
+  $('#irCopy').onclick=()=>{const t=ideaPrompt(w),b=$('#irCopy');const ok=()=>{b.textContent='Copiado. Pégalo en Claude';setTimeout(()=>b.textContent='Copiar para Claude',2500)};
+    try{navigator.clipboard.writeText(t).then(ok,()=>{$('#irTxt').value=t;$('#irTxt').select()})}catch(e){$('#irTxt').value=t}};
+  $('#irSave').onclick=()=>{S.meta.ideaRev=S.meta.ideaRev||{};const v=$('#irTxt').value.trim();if(v&&!v.startsWith('Estas son las ideas'))S.meta.ideaRev[w]=v;saveMeta();closeSheet();renderIdeas()}}
+function viewRev(w){const r=(S.meta.ideaRev||{})[w]||'';panel(`<h2>Revisión de ideas</h2><p class="mut sm" style="margin-top:4px">Semana del ${fmt(w)}</p><div class="revtx">${esc(r)}</div><button style="width:100%;margin-top:12px" data-irw="${w}">Editar</button><button style="width:100%;margin-top:8px" data-done>Cerrar</button>`)}
+$('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-irw]');if(b){closeSheet();setTimeout(()=>openIdeaRev(b.dataset.irw),330)}});
+$('#ideaF').onsubmit=e=>{e.preventDefault();const v=$('#ideaIn').value.trim();if(!v)return;v.split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(t=>S.inbox.unshift({id:uidGen(),t,k:'idea',ts:Date.now()}));saveInbox();$('#ideaIn').value='';$('#ideaIn').style.height='';renderIdeas();burst($('#ideaGo'),'#ffc93c')};
+$('#ideaIn').addEventListener('input',e=>{const t=e.target;t.style.height='auto';t.style.height=Math.min(200,t.scrollHeight)+'px'});
+$('#ideaIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#ideaF').requestSubmit()}});
+$('#ideaList').addEventListener('click',e=>{const li=e.target.closest('[data-i]'),rv=e.target.closest('[data-irv]');if(rv){viewRev(rv.dataset.irv);return}if(!li)return;const x=S.inbox.find(i=>i.id===li.dataset.i);if(!x)return;
+  const st=e.target.closest('[data-is]');if(st){x.st=x.st===st.dataset.is?'':st.dataset.is;saveInbox();renderIdeas();return}
+  if(e.target.closest('[data-irm]')){const b=e.target.closest('[data-irm]');if(!b.dataset.sure){b.dataset.sure=1;b.innerHTML='¿Borrar?';b.style.width='auto';b.style.padding='0 10px';return}S.inbox=S.inbox.filter(i=>i.id!==x.id);saveInbox();renderIdeas()}});
+
+$('#focoBack').onclick=()=>{if(history.length>1)history.back();else location.hash='#hoy'};
 /* ---------- copia de seguridad ---------- */
 function openBk(){cur=null;$('#shBody').innerHTML=`<h2>Copia de seguridad</h2><p class="mut sm" style="margin-top:6px">Tus datos viven en este dispositivo. Descarga una copia de vez en cuando, o pásalos a otro móvil importándola allí.</p>
 <button class="pri" style="width:100%;margin-top:18px" id="bkOut">Descargar copia</button>
