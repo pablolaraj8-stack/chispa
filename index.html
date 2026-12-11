@@ -434,6 +434,8 @@ h2.pt{margin-top:8px}
 </style>
 <style>.yog button.on{background:#7b8794;color:#fff}.yog button.on span{color:rgba(255,255,255,.85)}
 .restl .opt{min-height:34px;padding:0 12px;margin:6px 6px 0 0;font-size:13px;border-radius:99px;background:var(--soft)}
+
+.cap.hint{animation:hint 1.2s ease 2}@keyframes hint{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 35%,transparent)}}
 </style>
 <style>
 /* ===== capa de pulido ===== */
@@ -526,7 +528,7 @@ const DOTS=sv('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="1
 
 const S={habits:[],inbox:[],meta:{reasons:[]},moods:[],writes:[],books:[],toread:[],gym:{tpl:{},sessions:[]},cards:[],piano:{pieces:[],log:{}},reviews:[],updated:0,ready:false};
 let db=null,uid=null,remote=false,sample=null,sel=back(0);
-const LK='chispa.v1',APPV='18',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks'];
+const LK='chispa.v1',APPV='19',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks'];
 function writeLocal(){const o={updated:S.updated||0};K.forEach(k=>o[k]=S[k]);try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
 function lset(){S.updated=Date.now();writeLocal();syncSoon()}
 function lget(){try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}}
@@ -1338,7 +1340,9 @@ let SR=null,srOn=false,srT=null,srIdle=null,srGot='';
 function srReset(){srOn=false;clearTimeout(srT);clearTimeout(srIdle);$('#capMic').classList.remove('on');$('#capMic').setAttribute('aria-label','Dictar')}
 function srFinish(fallback){const txt=srGot.trim();const r=SR;SR=null;srReset();try{r&&r.abort()}catch(e){}srGot='';
   if(txt){addTasks(txt);$('#capIn').value=''}else if(fallback){$('#capMsg').textContent='No he podido escucharte aquí. Toca la caja y usa el micrófono del teclado 🎤';$('#capIn').focus()}else $('#capMsg').textContent=''}
-$('#capMic').onclick=()=>{const Rc=window.SpeechRecognition||window.webkitSpeechRecognition,msg=$('#capMsg');
+const IOSAPP=(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches);
+function kbDictate(){const i=$('#capIn'),m=$('#capMsg');i.focus();i.setSelectionRange(i.value.length,i.value.length);m.innerHTML='Pulsa el <b>micrófono 🎤 del teclado</b>, habla y luego <b>+</b>. Puedes decir varias cosas: «… y también …».';$('#capF').classList.add('hint');setTimeout(()=>$('#capF').classList.remove('hint'),2500)}
+$('#capMic').onclick=()=>{if(IOSAPP&&!srOn){kbDictate();return}const Rc=window.SpeechRecognition||window.webkitSpeechRecognition,msg=$('#capMsg');
   if(srOn){srFinish(false);return}
   if(!Rc){msg.textContent='Aquí no puedo dictar: toca la caja y usa el micrófono del teclado.';$('#capIn').focus();return}
   try{SR=new Rc()}catch(e){msg.textContent='Aquí no puedo dictar: usa el micrófono del teclado.';$('#capIn').focus();return}
