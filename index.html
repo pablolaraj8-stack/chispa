@@ -432,6 +432,7 @@ h2.pt{margin-top:8px}
 .x3{grid-template-columns:repeat(3,minmax(0,1fr))}.x3 button{min-height:48px}
 .week{margin:14px 0 4px}
 </style>
+<style>.yog button.on{background:#7b8794;color:#fff}.yog button.on span{color:rgba(255,255,255,.85)}</style>
 <style>
 /* ===== capa de pulido ===== */
 body{background:radial-gradient(900px 420px at -10% -8%,color-mix(in srgb,#ff6b4a 13%,transparent),transparent 70%),radial-gradient(800px 380px at 110% -5%,color-mix(in srgb,#ffc93c 15%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
@@ -523,7 +524,7 @@ const DOTS=sv('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="1
 
 const S={habits:[],inbox:[],meta:{reasons:[]},moods:[],writes:[],books:[],toread:[],gym:{tpl:{},sessions:[]},cards:[],piano:{pieces:[],log:{}},reviews:[],updated:0,ready:false};
 let db=null,uid=null,remote=false,sample=null,sel=back(0);
-const LK='chispa.v1',APPV='15',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks'];
+const LK='chispa.v1',APPV='16',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks'];
 function writeLocal(){const o={updated:S.updated||0};K.forEach(k=>o[k]=S[k]);try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
 function lset(){S.updated=Date.now();writeLocal();syncSoon()}
 function lget(){try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}}
@@ -615,7 +616,7 @@ function renderHoy(){renderSky();
   $('#grid').innerHTML=(S.habits.length||S.tasks.length?renderAgenda():'')+(sel<=back(0)?on.filter(h=>h.kind==='quit').map(quitTile).join(''):'');
   const p=$('#parked');p.hidden=!off.length;
   p.innerHTML=`<span class="sm mut" style="font-weight:800">Aparcados</span>`+off.map(h=>`<button data-open="${esc(h.id)}">${esc(h.name)}</button>`).join('');
-  renderNote();renderExtras();renderTasks();renderNow();workLine();
+  renderNote();renderExtras();renderTasks();renderNow();workLine();yBad();
 }
 function renderNote(){let n=$('#dayNote');if(!n){n=document.createElement('div');n.id='dayNote';n.className='note';$('#parked').after(n)}
   const k=sel,msgs=[];
@@ -942,10 +943,10 @@ function renderExtras(){const box=$('#extras');if(!box||!S.ready)return;ensure()
   const rv=S.reviews[0];if(rv&&rv.focus&&(Date.now()-rv.ts)<8*864e5)t+=`<div class="focusb"><span>Foco de la semana</span><b>${esc(rv.focus)}</b></div>`;
   const g=null;
   const dw=new Date().getDay(),lastR=rv?rv.date:'',needR=(dw===0||dw===1)&&(!lastR||lastR<back(dw===0?0:1));
-  t+=`<div class="xrow x3"><button id="addT">+ Hábito</button><button id="badBtn" class="${bad?'on':''}">${bad?'Salir de día malo':'Día malo'}</button><button id="weekBtn" class="${needR?'hl':''}">${needR?'Revisión semanal':'Mi semana'}</button></div>`;
+
   box.innerHTML=t;
-  $('#badBtn').onclick=()=>{S.meta.bad=S.meta.bad||{};if(S.meta.bad[sel])delete S.meta.bad[sel];else S.meta.bad[sel]=1;saveMeta();renderHoy()};
-  $('#weekBtn').onclick=openWeek}
+  if($('#badBtn'))$('#badBtn').onclick=()=>{S.meta.bad=S.meta.bad||{};if(S.meta.bad[sel])delete S.meta.bad[sel];else S.meta.bad[sel]=1;saveMeta();renderHoy()};
+  }
 
 /* ---- Gimnasio ---- */
 const TPL={push:['Press banca','Press inclinado con mancuernas','Press militar','Elevaciones laterales','Tríceps en polea'],pull:['Dominadas','Remo con barra','Jalón al pecho','Face pull','Curl de bíceps'],pierna:['Sentadilla','Peso muerto rumano','Prensa','Zancadas','Gemelos'],'cuerpo completo':['Sentadilla','Press banca','Remo con mancuerna','Press militar','Plancha']};
@@ -1139,7 +1140,7 @@ function restructure(){const main=$('main'),take=(sel)=>{const el=$(sel);return 
   main.appendChild(vc);
   const vy=document.createElement('section');vy.id='v-yo';vy.hidden=true;
   vy.innerHTML=`<h2 class="pt">Tú</h2><p class="mut sm" style="margin-top:4px">Tu progreso, tus cosas y tus ajustes.</p>
-   <div class="yog"><button id="yWork"><b>Mi trabajo</b><span>Turnos de la semana</span></button><button id="yWeek"><b>Mi semana</b><span>Revisión y progreso</span></button><button id="yHab"><b>Mis hábitos</b><span>Horas, días y aparcados</span></button><button id="yBk"><b>Copia y sincronización</b><span>Tus datos a salvo</span></button></div>
+   <div class="yog"><button id="yWork"><b>Mi trabajo</b><span>Turnos de la semana</span></button><button id="yWeek"><b>Mi semana</b><span>Revisión y progreso</span></button><button id="yHab"><b>Mis hábitos</b><span>Horas, días y aparcados</span></button><button id="yBk"><b>Copia y sincronización</b><span>Tus datos a salvo</span></button><button id="yBad"><b>Día malo</b><span id="yBadS">Hoy solo una cosa</span></button></div>
    <h3 class="yh">Herramientas</h3><div class="tools"><button data-raw="piano">${sv(ICONS.piano)}Metrónomo</button><button data-raw="fr">${sv(ICONS.lang)}Francés</button><button data-raw="med">${sv(ICONS.lotus)}Meditar</button><button data-raw="rec">${sv(ICONS.music)}Grabadora</button></div>
    <div id="y-ins"></div><h3 class="yh">Lectura</h3><div id="y-leer"></div><div id="y-ideas"></div>`;
   main.appendChild(vy);
@@ -1156,9 +1157,10 @@ function restructure(){const main=$('main'),take=(sel)=>{const el=$(sel);return 
   dock.appendChild($('#l-fr'));$('#l-fr').hidden=false;dock.appendChild($('#pianoCard'));
   ['#v-sentir','#v-chispa','#v-letras'].forEach(s=>$(s)?.remove());
   $('#cseg').onclick=e=>{const b=e.target.closest('[data-c]');if(b){csub=b.dataset.c;renderCrear()}};
-  $('#yWeek').onclick=openWeek;$('#yWork').onclick=openWork;$('#yHab').onclick=openHabits;$('#yBk').onclick=openBk;
+  $('#yWeek').onclick=openWeek;$('#yBad').onclick=()=>{const k=back(0);S.meta.bad=S.meta.bad||{};if(S.meta.bad[k])delete S.meta.bad[k];else S.meta.bad[k]=1;saveMeta();renderHoy();yBad();location.hash='#hoy'};$('#yWork').onclick=openWork;$('#yHab').onclick=openHabits;$('#yBk').onclick=openBk;
   vy.querySelector('.tools').onclick=e=>{const b=e.target.closest('[data-raw]');if(b)openRaw(b.dataset.raw)};
   renderCrear()}
+function yBad(){const b=$('#yBad');if(!b)return;const on=!!(S.meta.bad&&S.meta.bad[back(0)]);b.classList.toggle('on',on);$('#yBadS').textContent=on?'Activado hoy · toca para quitar':'Hoy solo una cosa'}
 function renderCrear(){[...$('#cseg').children].forEach(x=>x.classList.toggle('on',x.dataset.c===csub));['sentir','escribir','chispa'].forEach(k=>{$('#c-'+k).hidden=k!==csub})}
 function goCrear(sub){csub=sub;renderCrear();if(location.hash!=='#crear')location.hash='#crear';else window.scrollTo(0,0)}
 
