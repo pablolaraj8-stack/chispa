@@ -33,6 +33,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+
 </head>
 <body>
 
@@ -86,7 +87,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 </style>
 <section id="v-hoy">
   <div class="week" id="week"></div>
-  <div class="hero"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="12"/><circle id="ringFg" cx="60" cy="60" r="52" fill="none" stroke="#ffc93c" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><div><b id="ringN">–</b><small id="ringS">hechos</small></div></div>
+  <div class="hero" id="hero"><div class="sky" id="sky" aria-hidden="true"></div><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="12"/><circle id="ringFg" cx="60" cy="60" r="52" fill="none" stroke="#ffc93c" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><div><b id="ringN">–</b><small id="ringS">hechos</small></div></div>
     <div><h2 id="heroT">Cargando…</h2><p id="heroP"></p></div></div>
   <div class="hint" id="limitHint" hidden></div>
   <div class="grid" id="grid"></div>
@@ -296,6 +297,65 @@ nav a.on{opacity:1;background:rgba(127,127,127,.22)}nav a.on svg{color:#ffc93c}
   <div class="row" style="justify-content:center;margin-top:8px"><button class="pri" id="sosWin">Lo he superado</button><button id="sosX">Cerrar</button></div>
 </div></div>
 
+<style>
+/* ===== capa de pulido ===== */
+body{background:radial-gradient(900px 420px at -10% -8%,color-mix(in srgb,#ff6b4a 13%,transparent),transparent 70%),radial-gradient(800px 380px at 110% -5%,color-mix(in srgb,#ffc93c 15%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
+:root{--sh:0 1px 2px rgba(40,30,20,.04),0 12px 30px -18px rgba(60,40,20,.28)}
+:root[data-theme=dark],:root:not([data-theme=light]){--glass:rgba(20,21,27,.72)}
+.card{box-shadow:var(--sh);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+section:not([hidden]){animation:rise .38s cubic-bezier(.2,.9,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+h1{background:linear-gradient(100deg,var(--ink) 55%,color-mix(in srgb,var(--acc) 80%,var(--ink)));-webkit-background-clip:text;background-clip:text;color:transparent}
+/* cielo */
+.hero{position:relative;overflow:hidden;color:#fff;min-height:178px;isolation:isolate;box-shadow:0 18px 40px -22px var(--skyS,#000)}
+.hero>*{position:relative;z-index:2}.hero p{opacity:.88}
+.hero .ring svg circle:first-child{stroke:#fff;stroke-opacity:.22}
+.sky{position:absolute;inset:0;z-index:0;pointer-events:none}
+.sky .orb{position:absolute;border-radius:50%}
+.sky .hill{position:absolute;left:0;right:0;bottom:0;width:100%;height:58px}
+.sky .st{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+.h-dawn{background:linear-gradient(165deg,#ff9e7a,#ffcf9e 75%);--skyS:#ff9e7a}
+.h-day{background:linear-gradient(165deg,#3f8cff,#7cc4ff 80%);--skyS:#3f8cff}
+.h-dusk{background:linear-gradient(165deg,#ff6b4a,#ffb35c 80%);--skyS:#ff6b4a}
+.h-night{background:linear-gradient(165deg,#1c2858,#41599a 90%);--skyS:#0f1733}
+.h-dawn,.h-dusk,.h-day{--ringC:#fff}.h-night{--ringC:#ffc93c}
+#ringFg{stroke:var(--ringC,#ffc93c)}
+/* semana */
+.week .on{background:var(--ink);color:var(--bg)}.week .on b{color:#ffc93c}.week .on .mini svg circle:first-child{stroke:rgba(127,127,127,.35)}
+/* casillas */
+.tile{box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 10px 26px -20px var(--c);border:1px solid color-mix(in srgb,var(--c) 18%,transparent)}
+.tile .ic{box-shadow:0 8px 18px -8px var(--c);width:50px;height:50px}
+.tile .wm{position:absolute;right:-18px;bottom:-22px;width:112px;height:112px;opacity:.09;color:var(--c);pointer-events:none}
+.tile .wm svg{width:100%;height:100%;stroke-width:1.6}
+.tile.done{background:linear-gradient(150deg,color-mix(in srgb,var(--c) 82%,#fff),var(--c) 60%);box-shadow:0 16px 30px -16px var(--c);border-color:transparent}
+.tile.done .wm{opacity:.18;color:#fff}
+.tile:not(.add):hover{transform:translateY(-2px)}
+.add{background:color-mix(in srgb,var(--card) 50%,transparent)}
+.quit{background:linear-gradient(150deg,color-mix(in srgb,var(--c) 16%,var(--card)),color-mix(in srgb,var(--c) 8%,var(--card)))}
+.parked button,.hint,.note{box-shadow:var(--sh)}
+/* navegación de cristal */
+nav{background:color-mix(in srgb,var(--ink) 84%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.08)}
+nav a.on{background:rgba(255,255,255,.12)}
+nav a.on svg{transform:translateY(-1px) scale(1.08);transition:transform .2s}
+/* sentir */
+.bub button{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 10%,var(--card)),color-mix(in srgb,var(--c) 28%,var(--card)));animation:fl 6s ease-in-out infinite;box-shadow:0 12px 24px -18px var(--c)}
+.bub button:nth-child(2n){animation-delay:-2s}.bub button:nth-child(3n){animation-delay:-4s}
+.bub button i{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 55%,#fff),var(--c));box-shadow:0 6px 14px -6px var(--c)}
+.bub .on{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--c) 75%,#fff),var(--c))}
+@keyframes fl{50%{translate:0 -5px}}
+/* foco, chispa, letras */
+.fstage{background:radial-gradient(120% 80% at 50% 0%,#2a1d24,#141218 70%);box-shadow:0 24px 50px -28px #ff6b4a}
+.spark{background:linear-gradient(150deg,color-mix(in srgb,var(--c) 78%,#fff),var(--c) 55%);box-shadow:0 22px 44px -24px var(--c)}
+.spark::before{content:"";position:absolute;left:-40px;bottom:-60px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.1)}
+.modes button{border:1px solid color-mix(in srgb,var(--c) 20%,transparent);box-shadow:0 10px 22px -20px var(--c)}
+.modes .on{background:linear-gradient(150deg,color-mix(in srgb,var(--c) 80%,#fff),var(--c))}
+.word{background:linear-gradient(155deg,#2b3a67,#18213f);box-shadow:0 20px 40px -26px #2b3a67}
+.book{background:linear-gradient(160deg,#25232c,#141218);box-shadow:0 20px 40px -26px #000}
+.music{box-shadow:0 20px 40px -26px var(--c1)}
+.sheet{box-shadow:0 -20px 50px -20px rgba(0,0,0,.35)}
+.logo{box-shadow:0 10px 22px -10px rgba(0,0,0,.5)}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -382,7 +442,13 @@ function renderWeek(){const b=builds();let s='';
   for(let i=6;i>=0;i--){const k=back(i),d=new Date();d.setDate(d.getDate()-i);const n=b.filter(h=>isDone(h,k)).length,f=b.length?n/b.length:0;
     s+=`<button data-k="${k}" class="${k===sel?'on':''}" aria-label="${d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric'})}"><b>${d.toLocaleDateString('es-ES',{weekday:'short'}).slice(0,2)}</b><span class="mini"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="3.5"/><circle cx="18" cy="18" r="15" fill="none" stroke="${f>=1?'#22a868':'var(--acc)'}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="${94.2*(1-f)}"/></svg>${d.getDate()}</span></button>`}
   $('#week').innerHTML=s}
-function renderHoy(){
+
+function renderSky(){const h=new Date().getHours(),k=h>=6&&h<10?'dawn':h>=10&&h<17?'day':h>=17&&h<21?'dusk':'night';const el=$('#hero');if(!el||el.dataset.sky===k)return;el.dataset.sky=k;el.className='hero h-'+k;
+  const orb={dawn:'right:34px;bottom:30px;width:70px;height:70px;background:radial-gradient(circle,#fff6d6,#ffd27a);box-shadow:0 0 60px 18px rgba(255,220,140,.7)',day:'right:28px;top:22px;width:58px;height:58px;background:radial-gradient(circle,#fffbe6,#ffe066);box-shadow:0 0 50px 16px rgba(255,240,150,.65)',dusk:'right:40px;bottom:26px;width:84px;height:84px;background:radial-gradient(circle,#ffe7b0,#ff9a4d);box-shadow:0 0 70px 20px rgba(255,170,90,.65)',night:'right:30px;top:22px;width:50px;height:50px;background:radial-gradient(circle at 35% 35%,#fffbe8,#e7e1c8);box-shadow:0 0 40px 10px rgba(255,250,220,.35),inset -12px -6px 0 rgba(15,23,51,.25)'}[k];
+  const hill={dawn:['rgba(190,90,80,.35)','rgba(150,70,70,.45)'],day:['rgba(40,120,200,.35)','rgba(25,90,170,.45)'],dusk:['rgba(170,60,50,.35)','rgba(120,40,50,.5)'],night:['rgba(5,10,30,.5)','rgba(0,5,20,.7)']}[k];
+  let stars='';if(k==='night')for(let i=0;i<18;i++)stars+=`<i class="st" style="left:${(i*53)%97}%;top:${(i*37)%62}%;animation-delay:${-(i%5)*0.6}s;opacity:${.4+(i%3)*.25}"></i>`;
+  $('#sky').innerHTML=stars+`<span class="orb" style="${orb}"></span><svg class="hill" viewBox="0 0 400 58" preserveAspectRatio="none"><path d="M0 30 Q70 6 150 26 T300 22 T400 18 V58 H0z" fill="${hill[0]}"/><path d="M0 44 Q90 24 190 40 T400 34 V58 H0z" fill="${hill[1]}"/></svg>`}
+function renderHoy(){renderSky();
   const d=new Date();$('#greet').textContent=greet();
   $('#date').textContent=d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,c=>c.toUpperCase());
   renderWeek();if(!S.ready)return;
@@ -407,7 +473,7 @@ function renderNote(){let n=$('#dayNote');if(!n){n=document.createElement('div')
     else if(k===back(0)){const g=gapBefore(h,k);if(g===1)msgs.push(`<b>${esc(h.name)}:</b> ayer no tocó. Hoy, aunque sea el mínimo: nunca dos fallos seguidos.`);else if(g!==null&&g>=3)msgs.push(`<b>${esc(h.name)}:</b> llevas ${g} días. No hay nada que recuperar; vuelve con el mínimo.`)}}
   n.hidden=!msgs.length;n.innerHTML=msgs.slice(0,2).join('<br><br>')}
 function tile(h){const c=colOf(h),done=isDone(h,sel),st=streak(h);
-  return `<button class="tile${done?' done':''}" style="--c:${c}" data-tog="${esc(h.id)}" aria-pressed="${done}"><span class="ic">${sv(ICONS[icOf(h)])}</span><span><h3>${esc(h.name)}</h3><span class="min">${esc(h.min)}</span></span><span class="ft"><span class="fl" title="Racha flexible">${FLAME}${st}</span><span class="tick">${CHECK}</span></span><span class="more" data-open="${esc(h.id)}" role="button" aria-label="Detalles de ${esc(h.name)}">${DOTS}</span></button>`}
+  return `<button class="tile${done?' done':''}" style="--c:${c}" data-tog="${esc(h.id)}" aria-pressed="${done}"><span class="ic">${sv(ICONS[icOf(h)])}</span><span><h3>${esc(h.name)}</h3><span class="min">${esc(h.min)}</span></span><span class="ft"><span class="fl" title="Racha flexible">${FLAME}${st}</span><span class="tick">${CHECK}</span></span><span class="wm" aria-hidden="true">${sv(ICONS[icOf(h)])}</span><span class="more" data-open="${esc(h.id)}" role="button" aria-label="Detalles de ${esc(h.name)}">${DOTS}</span></button>`}
 function quitTile(h){const c=colOf(h),v=h.log[sel],st=streak(h),a=avg(h,0,7),b=avg(h,7,14);
   const status=v===undefined?'Sin registrar':v===0?'Cero. Bien.':v+(v===1?' cigarrillo':' cigarrillos');
   return `<div class="tile quit${v===0?' done':''}" style="--c:${c}" data-id="${esc(h.id)}"><button class="more" data-open="${esc(h.id)}" aria-label="Detalles">${DOTS}</button>
