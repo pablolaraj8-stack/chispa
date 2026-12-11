@@ -387,6 +387,11 @@ h2.pt{margin-top:8px}
 .tin2{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px}.tin2 select{font-size:14px}
 </style>
 <style>
+.hevy{margin-top:14px;border-radius:26px;padding:22px;background:linear-gradient(150deg,#2a4bd7,#16245e);color:#fff;display:grid;gap:8px}
+.hevy .k{font-size:12px;font-weight:900;opacity:.8}.hevy b{font-size:26px;font-weight:900;line-height:1.1}.hevy p{opacity:.85;font-weight:600}
+.hvb{justify-self:start;margin-top:6px;background:#fff;color:#16245e;font-weight:900;text-decoration:none;border-radius:14px;padding:12px 18px}
+</style>
+<style>
 /* ===== capa de pulido ===== */
 body{background:radial-gradient(900px 420px at -10% -8%,color-mix(in srgb,#ff6b4a 13%,transparent),transparent 70%),radial-gradient(800px 380px at 110% -5%,color-mix(in srgb,#ffc93c 15%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
 :root{--sh:0 1px 2px rgba(40,30,20,.04),0 12px 30px -18px rgba(60,40,20,.28)}
@@ -477,7 +482,7 @@ const DOTS=sv('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="1
 
 const S={habits:[],inbox:[],meta:{reasons:[]},moods:[],writes:[],books:[],toread:[],gym:{tpl:{},sessions:[]},cards:[],piano:{pieces:[],log:{}},reviews:[],updated:0,ready:false};
 let db=null,uid=null,remote=false,sample=null,sel=back(0);
-const LK='chispa.v1',APPV='10',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work'];
+const LK='chispa.v1',APPV='11',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work'];
 function writeLocal(){const o={updated:S.updated||0};K.forEach(k=>o[k]=S[k]);try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
 function lset(){S.updated=Date.now();writeLocal();syncSoon()}
 function lget(){try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}}
@@ -494,7 +499,7 @@ function syncTxt(t){$('#sync').textContent=t}
 function absorb(docs){const hs=[];let inbox=null,meta=null;
   for(const d of docs){const v=d.data?d.data():d;if(!v)continue;
     if(v.t==='habit')hs.push({id:v.id,name:v.name,min:v.min,kind:v.kind,on:!!v.on,ord:v.ord||0,log:{...(v.log||{})},won:v.won||0,icon:v.icon||'',color:v.color||'',days:[...(v.days||[])],plan:{...(v.plan||{})}});
-    else if(v.t==='inbox')inbox=[...(v.items||[])];else if(v.t==='meta')meta={reasons:[...(v.reasons||[])],mig1:v.mig1||0,mig2:v.mig2||0};}
+    else if(v.t==='inbox')inbox=[...(v.items||[])];else if(v.t==='meta')meta={reasons:[...(v.reasons||[])],mig1:v.mig1||0,mig2:v.mig2||0,mig3:v.mig3||0};}
   return {hs,inbox,meta}}
 async function connect(){
   const local=lget();if(local){K.forEach(k=>{if(local[k]!==undefined)S[k]=local[k]});S.updated=local.updated||0}ensure();
@@ -523,6 +528,7 @@ function migrate(){
       if(!S.habits.some(h=>/correr|running/i.test(h.name||''))){const r={id:uidGen(),name:'Correr',min:'20 minutos a ritmo suave',kind:'build',on:true,ord:(d.ord||0)+.5,log:{},won:0,icon:'run',color:'',days:[3]};S.habits.push(r);saveH(r)}}
     S.meta.mig1=1}
   if(!S.meta.mig2){const g=S.habits.find(h=>/gimnasio|gym/i.test(h.name||'')&&h.days&&h.days.length);if(g&&!(g.plan&&Object.keys(g.plan).length)){g.plan={1:'Push',2:'Pull',4:'Pierna',5:'Cuerpo completo'};saveH(g)}S.meta.mig2=1}
+  if(!S.meta.mig3){const g=S.habits.find(h=>h.kind!=='quit'&&(h.icon==='gym'||/gimnas|gym/i.test(h.name||'')));if(g&&!g.ext){g.ext='hevy';saveH(g)}S.meta.mig3=1}
   saveMeta()}
 const isDone=(h,k)=>h.kind==='quit'?h.log[k]===0:!!h.log[k];
 const dow=k=>new Date(k+'T12:00').getDay();
@@ -627,6 +633,7 @@ function renderSheet(){const h=cur,c=colOf(h),ic=icOf(h),q=h.kind==='quit';
   <label class="fld">${q?'Objetivo':'Versión mínima (que no dé pereza)'}<input data-f="min" value="${esc(h.min)}" placeholder="${q?'menos que la semana pasada':'5 minutos'}"></label>
   ${q?'':`<div class="fld">Qué días toca <span style="font-weight:600">(${h.days&&h.days.length?h.days.length+' a la semana':'todos los días'})</span><div class="dpk">${DI.map((d,i)=>`<button data-day="${d}" class="${(h.days||[]).includes(d)?'on':''}" aria-label="${DN[d]}">${DL[i]}</button>`).join('')}</div>${(h.days||[]).length?`<div class="plan">${DI.filter(d=>h.days.includes(d)).map(d=>`<label><span>${DN[d]}</span><input data-plan="${d}" value="${esc((h.plan||{})[d]||'')}" placeholder="Qué toca (opcional)"></label>`).join('')}</div>`:''}</div>`}
   ${q?'':`<div class="fld">Hora del aviso<div class="tin2"><input type="time" data-f="time" value="${esc(h.time||'')}" aria-label="Hora preferida"><select data-f="when" aria-label="Si coincide con el trabajo"><option value="auto" ${(h.when||'auto')==='auto'?'selected':''}>Si trabajo, al salir</option><option value="before" ${h.when==='before'?'selected':''}>Días de trabajo: 1 h antes de entrar</option><option value="after" ${h.when==='after'?'selected':''}>Días de trabajo: siempre al salir</option><option value="fixed" ${h.when==='fixed'?'selected':''}>No mover nunca</option></select></div></div>`}
+  ${!q&&toolType(h)==='gym'?`<div class="fld">Dónde registro los entrenos<div class="seg"><button data-ext="hevy" class="${h.ext==='hevy'?'on':''}">En Hevy</button><button data-ext="chispa" class="${h.ext!=='hevy'?'on':''}">En Chispa</button></div></div>`:''}
   <div class="fld">Tipo<div class="seg"><button data-kind="build" class="${q?'':'on'}">Hacer algo</button><button data-kind="quit" class="${q?'on':''}">Dejar algo</button></div></div>
   <div class="fld">Icono<div class="icp">${Object.keys(ICONS).map(k=>`<button data-ic="${k}" class="${k===ic?'on':''}" aria-label="${k}">${sv(ICONS[k])}</button>`).join('')}</div></div>
   <div class="fld">Color<div class="sw">${COLORS.map(x=>`<button data-col="${x}" style="--sc:${x}" class="${x===c?'on':''}" aria-label="Color ${x}"></button>`).join('')}</div></div>
@@ -640,7 +647,7 @@ $('#sheet').addEventListener('input',e=>{if(cur&&e.target.dataset.plan!=null){cu
   cur[f]=f==='on'?e.target.checked:e.target.value;if(!cur._new)saveH(cur);
   if(f==='name'){const h2=$('#sheet h2');h2.textContent=cur.name||'Nuevo hábito';if(!cur.icon){const ic=$('#sheet .shd .ic');ic.innerHTML=sv(ICONS[icOf(cur)]);$('#shBody>div').style.setProperty('--c',colOf(cur))}}});
 $('#sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('done' in b.dataset){closeSheet();return}if(!cur)return;
-  if(b.dataset.day){const d=+b.dataset.day;cur.days=cur.days||[];const i=cur.days.indexOf(d);if(i<0)cur.days.push(d);else cur.days.splice(i,1);if(cur.days.length===7)cur.days=[]}else if(b.dataset.kind){cur.kind=b.dataset.kind}else if(b.dataset.ic){cur.icon=b.dataset.ic}else if(b.dataset.col){cur.color=b.dataset.col}
+  if(b.dataset.ext){cur.ext=b.dataset.ext==='hevy'?'hevy':''}else if(b.dataset.day){const d=+b.dataset.day;cur.days=cur.days||[];const i=cur.days.indexOf(d);if(i<0)cur.days.push(d);else cur.days.splice(i,1);if(cur.days.length===7)cur.days=[]}else if(b.dataset.kind){cur.kind=b.dataset.kind}else if(b.dataset.ic){cur.icon=b.dataset.ic}else if(b.dataset.col){cur.color=b.dataset.col}
   else if('done' in b.dataset){closeSheet();return}
   else if('del' in b.dataset){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro? Se borra su historial';return}del('h_'+cur.id);S.habits=S.habits.filter(x=>x!==cur);cur=null;closeSheet();return}
   else return;
@@ -950,9 +957,9 @@ function renderIns(){const el=$('#insList');if(!el)return;const ins=insights(),n
 function openWeek(){ensure();const ks=[...Array(7)].map((_,i)=>back(6-i)),pk=[...Array(7)].map((_,i)=>back(13-i));
   const rows=S.habits.filter(h=>h.on&&h.kind!=='quit').map(h=>({h,sc:ks.filter(k=>!(h.days&&h.days.length)||h.days.includes(dow(k))).length,d:ks.filter(k=>isDone(h,k)).length}));
   const q=S.habits.find(h=>h.kind==='quit'&&h.on),qa=q&&(()=>{const v=ks.map(k=>q.log[k]).filter(x=>typeof x==='number');return v.length?v.reduce((a,b)=>a+b,0)/v.length:null})(),qp=q&&(()=>{const v=pk.map(k=>q.log[k]).filter(x=>typeof x==='number');return v.length?v.reduce((a,b)=>a+b,0)/v.length:null})();
-  const pages=ks.reduce((a,k)=>a+S.books.reduce((b,x)=>b+((x.log||{})[k]||0),0),0),words=S.writes.filter(w=>ks.includes(w.date)).reduce((a,w)=>a+wcount(w.text),0),pmin=Math.round(ks.reduce((a,k)=>a+(S.piano.log[k]||0),0)/60),gyms=S.gym.sessions.filter(s=>ks.includes(s.date)).length,frc=ks.reduce((a,k)=>a+((S.meta.frlog||{})[k]||0),0),bads=ks.filter(k=>S.meta.bad&&S.meta.bad[k]).length;
+  const pages=ks.reduce((a,k)=>a+S.books.reduce((b,x)=>b+((x.log||{})[k]||0),0),0),words=S.writes.filter(w=>ks.includes(w.date)).reduce((a,w)=>a+wcount(w.text),0),pmin=Math.round(ks.reduce((a,k)=>a+(S.piano.log[k]||0),0)/60),gyms=(()=>{const g=gymHabit();return g?ks.filter(k=>isDone(g,k)).length:S.gym.sessions.filter(s=>ks.includes(s.date)).length})(),frc=ks.reduce((a,k)=>a+((S.meta.frlog||{})[k]||0),0),bads=ks.filter(k=>S.meta.bad&&S.meta.bad[k]).length;
   const md=S.moods.filter(m=>ks.includes(m.date)),fc={};md.forEach(m=>fc[m.fam]=(fc[m.fam]||0)+1);const top=Object.entries(fc).sort((a,b)=>b[1]-a[1])[0],tf=top&&FAM.find(f=>f.k===top[0]);
-  const tiles=[[pages,'páginas leídas'],[words,'palabras escritas'],[pmin,'min de piano'],[gyms,'entrenos apuntados'],[frc,'tarjetas de francés']];if(qa!=null)tiles.push([n1(qa),'cigarrillos al día'+(qp!=null?` (antes ${n1(qp)})`:'')]);
+  const tiles=[[pages,'páginas leídas'],[words,'palabras escritas'],[pmin,'min de piano'],[gyms,'días de gimnasio'],[frc,'tarjetas de francés']];if(qa!=null)tiles.push([n1(qa),'cigarrillos al día'+(qp!=null?` (antes ${n1(qp)})`:'')]);
   const last=S.reviews[0],ins=insights().slice(0,2);
   panel(`<h2>Tu semana</h2><p class="mut sm" style="margin-top:4px">${fmt(ks[0])} – ${fmt(ks[6])}</p>
   ${rows.length?`<div class="wk">${rows.map(r=>`<div class="wkr" style="--c:${colOf(r.h)}"><span>${esc(r.h.name)}</span><div class="wkb"><i style="width:${r.sc?Math.min(100,r.d/r.sc*100):0}%"></i></div><b>${r.d}/${r.sc}</b></div>`).join('')}</div>`:''}
@@ -1120,7 +1127,7 @@ function fillTool(type,slot,h){
   else if(type==='med'){slot.innerHTML=medHTML();$('#mdP').onclick=e=>{const b=e.target.closest('[data-md]');if(b)medStart(+b.dataset.md,h)};closers.push(()=>{if(MD)clearInterval(MD.t)})}
   else{slot.innerHTML=`<div class="card" style="margin-top:14px"><p>¿Te cuesta arrancar? Empieza con 5 minutos y para cuando quieras.</p><button class="pri" id="tFocus" style="width:100%;margin-top:12px">Empezar 5 minutos</button></div>`;
     $('#tFocus').onclick=()=>{$('#task').value=h?h.name:'';try{localStorage.setItem('chispa.task',$('#task').value)}catch(e){}closeSheet();location.hash='#foco';$('#pres [data-m="5"]').click();$('#go').click()}}}
-function openTool(h){if(!h)return;const type=toolType(h);if(type==='gym'){openGym(h,sel);return}panel(toolHead(h));fillTool(type,$('#toolSlot'),h)}
+function openTool(h){if(!h)return;const type=toolType(h);if(type==='gym'&&h.ext!=='hevy'){openGym(h,sel);return}if(type==='gym'){panel(toolHead(h));const pl=planOf(h,sel);$('#toolSlot').innerHTML=`<div class="hevy"><span class="k">Se registra en Hevy</span><b>${pl?'Hoy toca '+esc(pl):'Entreno de hoy'}</b><p>Haz tu rutina en Hevy y, al acabar, vuelve y márcalo aquí. Con eso cuenta tu racha.</p><a class="hvb" href="https://apps.apple.com/app/id1458862350" target="_blank" rel="noopener">Abrir Hevy</a></div>`;return}panel(toolHead(h));fillTool(type,$('#toolSlot'),h)}
 function openRaw(type){const h=S.habits.find(x=>x.kind!=='quit'&&toolType(x)===type);if(h){openTool(h);return}
   const T={piano:'Metrónomo',fr:'Francés',med:'Meditar',rec:'Grabadora'};panel(`<h2>${T[type]}</h2><div id="toolSlot"></div><button style="width:100%;margin-top:14px" data-done>Cerrar</button>`);fillTool(type,$('#toolSlot'),null)}
 $('#sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
