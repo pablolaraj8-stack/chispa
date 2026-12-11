@@ -497,7 +497,7 @@ const DOTS=sv('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="1
 
 const S={habits:[],inbox:[],meta:{reasons:[]},moods:[],writes:[],books:[],toread:[],gym:{tpl:{},sessions:[]},cards:[],piano:{pieces:[],log:{}},reviews:[],updated:0,ready:false};
 let db=null,uid=null,remote=false,sample=null,sel=back(0);
-const LK='chispa.v1',APPV='13',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks'];
+const LK='chispa.v1',APPV='14',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks'];
 function writeLocal(){const o={updated:S.updated||0};K.forEach(k=>o[k]=S[k]);try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
 function lset(){S.updated=Date.now();writeLocal();syncSoon()}
 function lget(){try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}}
@@ -579,9 +579,11 @@ function renderHoy(){renderSky();
   $('#ringFg').style.strokeDashoffset=326.7*(1-(bad?Math.min(1,done):b.length?done/b.length:0));
   const all=b.length&&done===b.length;
   const dl=new Date(sel+'T12:00').toLocaleDateString('es-ES',{weekday:'long'});
-  $('#heroT').textContent=!S.habits.length?'Tu día, en pequeño':!isToday?(all?'Ese '+dl+' lo bordaste':'Editando el '+dl):all?'Hecho por hoy':done?'Vas bien':'Empieza por el más fácil';
-  $('#heroP').textContent=!S.habits.length?'Carga tus ejemplos para empezar.':!isToday?'¿Se te olvidó marcar algo? Tócalo y listo.':all?'Lo mínimo también cuenta. Puedes parar aquí.':done?'Uno más con su versión mínima y te lo has ganado.':'Solo la versión mínima. Si luego te apetece más, genial.';
-  if(bad){$('#heroT').textContent=done?'Día salvado':'Modo día malo';$('#heroP').textContent=done?'Con una cosa basta. Descansa sin culpa.':'Solo una cosa, la más pequeña. Hoy cuenta igual.'}
+  {const pend=b.length-done,tks=(S.tasks||[]).filter(t=>!t.done&&t.slot&&t.slot.k===sel).length,tdn=(S.tasks||[]).filter(t=>t.done===sel).length,w=S.work&&S.work.shifts&&S.work.shifts[sel];
+   const dl=new Date(sel+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric'});
+   $('#heroT').textContent=!S.habits.length?'Tu día':bad?(done?'Día salvado':'Modo día malo'):isToday?(pend?`${pend} ${pend===1?'hábito':'hábitos'} por hacer`:'Hábitos hechos'):dl.charAt(0).toUpperCase()+dl.slice(1);
+   const bits=[];if(tks)bits.push(`${tks} ${tks===1?'tarea':'tareas'} en tu agenda`);if(tdn)bits.push(`${tdn} ${tdn===1?'tarea hecha':'tareas hechas'}`);if(w)bits.push(w.off?'libras':'trabajas '+w.segs[0][0]+'–'+w.segs[w.segs.length-1][1]);
+   $('#heroP').textContent=!S.habits.length?'Carga tus ejemplos para empezar.':bad?'Con una cosa basta.':!isToday?'Toca lo que se te olvidó marcar.':bits.length?bits.join(' · ').replace(/^./,c=>c.toUpperCase()):''}
   const lh=$('#limitHint');lh.hidden=b.length<=3;
   lh.innerHTML=`<span>Tienes <b>${b.length}</b> hábitos en foco. Con más de 3 a la vez la saturación llega antes.</span>`;
   $('#grid').innerHTML=on.filter(h=>h.kind!=='quit').map(tile).join('')+(S.habits.length?`<button class="tile add" id="addT">${sv('<path d="M12 5v14M5 12h14"/>')}<span>Nuevo hábito</span></button>`:'')+on.filter(h=>h.kind==='quit').map(quitTile).join('');
