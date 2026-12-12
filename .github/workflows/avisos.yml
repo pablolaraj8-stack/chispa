@@ -1,0 +1,34 @@
+# Avisos de Chispa: cada 10 minutos envía al móvil los hábitos y tareas que tocan
+# (solo si siguen pendientes) y recoge lo que dictas a Siri.
+# Necesita el secreto GIST_TOKEN (el mismo token que pusiste en la app para la nube).
+name: Avisos
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: avisos
+  cancel-in-progress: false
+jobs:
+  avisos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm i --no-save --no-audit --no-fund web-push@3.6.7
+      - run: node .github/scripts/avisos.mjs
+        env:
+          GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
+      - name: Mantener activo (GitHub pausa los procesos programados tras 60 días sin cambios)
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt $(( 45*86400 )) ]; then
+            date -u +%F > .github/keepalive
+            git config user.name "chispa-bot"; git config user.email "chispa-bot@users.noreply.github.com"
+            git add .github/keepalive && git commit -m "keepalive" && git push
+          fi

@@ -476,6 +476,13 @@ p.mut:empty,p.sm:empty{display:none}
 .steps2 a{color:var(--acc)}
 </style>
 <style>
+.av{margin-top:14px}.avl{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}.avl li{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:14px;padding:8px 10px;min-height:52px}
+.avl li>span:nth-child(2){flex:1;display:grid;font-weight:800}.avl small{font-size:12px;color:var(--mut);font-weight:600}
+.okc,.noc{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;flex:none;font-size:14px}.okc{background:#22a868;color:#fff}.noc{background:var(--line);color:var(--mut)}
+.mini2.pri{background:var(--acc);color:#fff}
+code{font-size:12px;background:var(--soft);padding:2px 6px;border-radius:6px;word-break:break-all}
+</style>
+<style>
 /* ===== capa de pulido ===== */
 body{background:radial-gradient(900px 420px at -10% -8%,color-mix(in srgb,#ff6b4a 13%,transparent),transparent 70%),radial-gradient(800px 380px at 110% -5%,color-mix(in srgb,#ffc93c 15%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
 :root{--sh:0 1px 2px rgba(40,30,20,.04),0 12px 30px -18px rgba(60,40,20,.28)}
@@ -566,7 +573,7 @@ const DOTS=sv('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="1
 
 const S={habits:[],inbox:[],meta:{reasons:[]},moods:[],writes:[],books:[],toread:[],gym:{tpl:{},sessions:[]},cards:[],piano:{pieces:[],log:{}},reviews:[],updated:0,ready:false};
 let db=null,uid=null,remote=false,sample=null,sel=back(0);
-const LK='chispa.v1',APPV='23',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks'];
+const LK='chispa.v1',APPV='24',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks','push'];
 function writeLocal(){const o={updated:S.updated||0};K.forEach(k=>o[k]=S[k]);try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
 function lset(){S.updated=Date.now();writeLocal();syncSoon()}
 function lget(){try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}}
@@ -1141,19 +1148,19 @@ $('#frAdd').onsubmit=e=>{e.preventDefault();const f=$('#frF').value.trim(),s=$('
 const SK='chispa.sync',GD='Chispa · datos (no borrar)',GH='https://api.github.com';let SY={};try{SY=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){}
 const saveSY=()=>{try{localStorage.setItem(SK,JSON.stringify(SY))}catch(e){}};
 async function gh(path,opt={}){const r=await fetch(GH+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+SY.token,Accept:'application/vnd.github+json',...(opt.body?{'Content-Type':'application/json'}:{})}});if(!r.ok)throw new Error(String(r.status));return r.status===204?null:r.json()}
-function snapshot(){const o={updated:S.updated||0};K.forEach(k=>o[k]=S[k]);return o}
+function snapshot(){const o={updated:S.updated||0};K.forEach(k=>o[k]=S[k]);try{o.remind=buildRemind();o.remindAt=Date.now()}catch(e){}return o}
 function apply(o){K.forEach(k=>{if(o[k]!==undefined)S[k]=o[k]});S.updated=o.updated||0;ensure();writeLocal();renderAll()}
-async function pull(){const g=await gh('/gists/'+SY.gist),f=g.files&&g.files['chispa.json'];if(!f)return null;let c=f.content;if(f.truncated)c=await (await fetch(f.raw_url,{cache:'no-store'})).text();try{return JSON.parse(c)}catch(e){return null}}
+let ghInbox=[];async function pull(){const g=await gh('/gists/'+SY.gist),f=g.files&&g.files['chispa.json'];try{const fi=g.files&&g.files['chispa-inbox.json'];if(fi){let c=fi.content;if(fi.truncated)c=await (await fetch(fi.raw_url,{cache:'no-store'})).text();ghInbox=(JSON.parse(c).items)||[]}}catch(e){}if(!f)return null;let c=f.content;if(f.truncated)c=await (await fetch(f.raw_url,{cache:'no-store'})).text();try{return JSON.parse(c)}catch(e){return null}}
 async function push(){await gh('/gists/'+SY.gist,{method:'PATCH',body:JSON.stringify({files:{'chispa.json':{content:JSON.stringify(snapshot())}}})});SY.at=S.updated;SY.last=Date.now();saveSY()}
 let syncing=false,syncT=null;
 function syncSoon(){if(!SY.token||!SY.gist)return;clearTimeout(syncT);syncT=setTimeout(syncNow,2500)}
 async function syncNow(){if(!SY.token||!SY.gist||syncing)return;syncing=true;
   try{const r=await pull(),dirty=(S.updated||0)>(SY.at||0),rnew=r&&(r.updated||0)>(SY.at||0);
     if(rnew&&(!dirty||(r.updated||0)>(S.updated||0))){apply(r);SY.at=r.updated;SY.last=Date.now();saveSY()}
-    else if(dirty||!r)await push();else{SY.last=Date.now();saveSY()}showSync()}
+    else if(dirty||!r||!r.remindAt||Date.now()-r.remindAt>3*3600e3)await push();else{SY.last=Date.now();saveSY()}showSync();if(ghInbox.length)inboxTake(ghInbox)}
   catch(e){syncTxt(e.message==='401'?'Sincronización: token caducado':'Sin conexión · guardado en el móvil')}
   syncing=false}
-function showSync(){const yn=$('#yNube');if(yn)yn.textContent=SY.token&&SY.gist?'Activa ✓':'Solo en este móvil';syncTxt(SY.token&&SY.gist?'Sincronizado'+(SY.last?' · '+new Date(SY.last).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):''):'Guardado en este móvil')}
+function showSync(){const ya=$('#yAvS');if(ya)ya.textContent=S.push&&S.push.on?'Activados ✓':'Desactivados';const yn=$('#yNube');if(yn)yn.textContent=SY.token&&SY.gist?'Activa ✓':'Solo en este móvil';syncTxt(SY.token&&SY.gist?'Sincronizado'+(SY.last?' · '+new Date(SY.last).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):''):'Guardado en este móvil')}
 function renderSyncBox(){const b=$('#syncBox');if(!b)return;
   if(SY.token&&SY.gist){b.innerHTML=`<div class="card" style="margin-top:16px"><h3>Nube activa ✓</h3><p class="sm mut" style="margin-top:4px">GitHub${SY.last?' · última: '+new Date(SY.last).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':''}</p><div class="row" style="margin-top:10px"><button class="pri" id="syNow">Sincronizar ahora</button><button id="syOff">Desconectar</button></div><p class="sm" id="syMsg" style="margin-top:8px"></p></div>`;
     $('#syNow').onclick=async()=>{$('#syMsg').textContent='Sincronizando…';await syncNow();$('#syMsg').textContent='Hecho.'};$('#syOff').onclick=()=>{SY={};saveSY();showSync();renderSyncBox()}}
@@ -1182,7 +1189,7 @@ function restructure(){const main=$('main'),take=(sel)=>{const el=$(sel);return 
   main.appendChild(vc);
   const vy=document.createElement('section');vy.id='v-yo';vy.hidden=true;
   vy.innerHTML=`<h2 class="pt">Tú</h2><p class="mut sm" style="margin-top:4px"></p>
-   <div class="yog"><button id="yWork"><b>Mi trabajo</b><span>Turnos</span></button><button id="yWeek"><b>Mi semana</b><span>Revisión</span></button><button id="yHab"><b>Mis hábitos</b><span>Horas · días</span></button><button id="yBk"><b>Nube y copia</b><span id="yNube">—</span></button><button id="yBad"><b>Día malo</b><span id="yBadS">Modo mínimo</span></button></div>
+   <div class="yog"><button id="yWork"><b>Mi trabajo</b><span>Turnos</span></button><button id="yWeek"><b>Mi semana</b><span>Revisión</span></button><button id="yHab"><b>Mis hábitos</b><span>Horas · días</span></button><button id="yBk"><b>Nube y copia</b><span id="yNube">—</span></button><button id="yAv"><b>Avisos y Siri</b><span id="yAvS">—</span></button><button id="yBad"><b>Día malo</b><span id="yBadS">Modo mínimo</span></button></div>
    <h3 class="yh">Herramientas</h3><div class="tools"><button data-raw="foco">${sv('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>')}Temporizador</button><button data-raw="piano">${sv(ICONS.piano)}Metrónomo</button><button data-raw="fr">${sv(ICONS.lang)}Francés</button><button data-raw="med">${sv(ICONS.lotus)}Meditar</button><button data-raw="rec">${sv(ICONS.music)}Grabadora</button></div>
    <div id="y-ins"></div><h3 class="yh">Lectura</h3><div id="y-leer"></div><div id="y-ideas"></div>`;
   main.appendChild(vy);
@@ -1199,7 +1206,7 @@ function restructure(){const main=$('main'),take=(sel)=>{const el=$(sel);return 
   dock.appendChild($('#l-fr'));$('#l-fr').hidden=false;dock.appendChild($('#pianoCard'));
   ['#v-sentir','#v-chispa','#v-letras'].forEach(s=>$(s)?.remove());
   $('#cseg').onclick=e=>{const b=e.target.closest('[data-c]');if(b){csub=b.dataset.c;renderCrear()}};
-  $('#yWeek').onclick=openWeek;$('#yBad').onclick=()=>{const k=back(0);S.meta.bad=S.meta.bad||{};if(S.meta.bad[k])delete S.meta.bad[k];else S.meta.bad[k]=1;saveMeta();renderHoy();yBad();location.hash='#hoy'};$('#yWork').onclick=openWork;$('#yHab').onclick=openHabits;$('#yBk').onclick=openBk;
+  $('#yWeek').onclick=openWeek;$('#yAv').onclick=openAvisos;$('#yBad').onclick=()=>{const k=back(0);S.meta.bad=S.meta.bad||{};if(S.meta.bad[k])delete S.meta.bad[k];else S.meta.bad[k]=1;saveMeta();renderHoy();yBad();location.hash='#hoy'};$('#yWork').onclick=openWork;$('#yHab').onclick=openHabits;$('#yBk').onclick=openBk;
   vy.querySelector('.tools').onclick=e=>{const b=e.target.closest('[data-raw]');if(!b)return;if(b.dataset.raw==='foco'){location.hash='#foco';return}openRaw(b.dataset.raw)};
   renderCrear()}
 function yBad(){const b=$('#yBad');if(!b)return;const on=!!(S.meta.bad&&S.meta.bad[back(0)]);b.classList.toggle('on',on);$('#yBadS').textContent=on?'Activado':'Modo mínimo'}
@@ -1320,7 +1327,7 @@ function parseTask(raw){let t=' '+raw.replace(/\s+/g,' ').trim()+' ',due=null,ti
   take(/\ba\s+las?\s+(\d{1,2})(?:[:.](\d{2}))?\s*(?:h\b|horas?)?(?:\s+de\s+la\s+(tarde|noche|ma[nñ]ana))?/i,m=>{let h=+m[1];const mi=m[2]?+m[2]:0,p=(m[3]||'').toLowerCase();if(h>23||mi>59)return false;if((p==='tarde'||p==='noche')&&h<12)h+=12;else if(!p&&h<8)h+=12;time=pad(h)+':'+pad(mi)});
   take(/\b(\d+)\s*(min(?:utos?)?|h(?:oras?)?)\b/i,m=>{est=/^h/i.test(m[2])?+m[1]*60:+m[1]});
   if(time&&time[0]==='~'){soft=time.slice(1);time=null}
-  let title=t.replace(/\s+/g,' ').trim().replace(/^(tengo que|tengo|hay que|debo|necesito|recordar|recu[eé]rdame|acu[eé]rdate de|apunta|apuntar)\s+/i,'').replace(/[\s,.;:]*\b(y|para|antes|el|de|a|que)$/i,'').replace(/^[,.;:\s]+|[,.;:\s]+$/g,'');
+  let title=t.replace(/\s+/g,' ').trim().replace(/^(tengo que|tengo|hay que|debo|necesito|recordar|recu[eé]rdame|acu[eé]rdate de|apunta|apuntar)\s+/i,'').replace(/[\s,.;:]+(y|para|antes|el|de|a|que)$/i,'').replace(/^[,.;:\s]+|[,.;:\s]+$/g,'');
   if(!title)title=raw.trim();title=title[0].toUpperCase()+title.slice(1);
   if(!est)est=/^(llamar|enviar|mandar|escribir|pagar|pedir|reservar|contestar|responder|comprar)\b/i.test(title)?15:30;
   if(time&&!due){due=time>pad(now.getHours())+':'+pad(now.getMinutes())?today:addD(1)}
@@ -1431,12 +1438,13 @@ function ideaPrompt(w){const L=ideasOf().filter(x=>wkStart(x.ts)===w);
 function openIdeaRev(w){const r=(S.meta.ideaRev||{})[w]||'';
   panel(`<h2>Revisión de ideas</h2><p class="mut sm" style="margin-top:4px">Semana del ${fmt(w)}</p>
   <ol class="sm steps2"><li>Copiar</li><li>Pegar en Claude</li><li>Pegar su respuesta aquí</li></ol>
-  <button class="pri" id="irCopy" style="width:100%;margin-top:12px">Copiar para Claude</button>
+  <div class="row" style="margin-top:12px"><button class="pri" id="irCopy" style="flex:1">Copiar</button><a class="mini2" id="irOpen" href="https://claude.ai/new" target="_blank" rel="noopener" style="min-height:44px;flex:1;justify-content:center">Abrir Claude</a></div>
   <label class="fld">La revisión de Claude<textarea id="irTxt" rows="8" placeholder="Pega aquí la respuesta">${esc(r)}</textarea></label>
   <p class="sm mut" style="margin-top:6px"></p>
   <button class="pri" id="irSave" style="width:100%;margin-top:12px">Guardar revisión</button><button style="width:100%;margin-top:8px" data-done>Cerrar</button>`);
   $('#irCopy').onclick=()=>{const t=ideaPrompt(w),b=$('#irCopy');const ok=()=>{b.textContent='Copiado. Pégalo en Claude';setTimeout(()=>b.textContent='Copiar para Claude',2500)};
     try{navigator.clipboard.writeText(t).then(ok,()=>{$('#irTxt').value=t;$('#irTxt').select()})}catch(e){$('#irTxt').value=t}};
+  $('#irOpen').href='https://claude.ai/new?q='+encodeURIComponent(ideaPrompt(w));
   $('#irSave').onclick=()=>{S.meta.ideaRev=S.meta.ideaRev||{};const v=$('#irTxt').value.trim();if(v&&!v.startsWith('Estas son las ideas'))S.meta.ideaRev[w]=v;saveMeta();closeSheet();renderIdeas()}}
 function viewRev(w){const r=(S.meta.ideaRev||{})[w]||'';panel(`<h2>Revisión de ideas</h2><p class="mut sm" style="margin-top:4px">Semana del ${fmt(w)}</p><div class="revtx">${esc(r)}</div><button style="width:100%;margin-top:12px" data-irw="${w}">Editar</button><button style="width:100%;margin-top:8px" data-done>Cerrar</button>`)}
 $('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-irw]');if(b){closeSheet();setTimeout(()=>openIdeaRev(b.dataset.irw),330)}});
@@ -1487,6 +1495,54 @@ $('#v-ideas').addEventListener('click',e=>{const d=e.target.closest('[data-tkd2]
     const ok=()=>{dv.textContent='Copiado: pégalo en Claude';setTimeout(()=>dv.textContent='Desarrollar con Claude',2500)};try{navigator.clipboard.writeText(t).then(ok,()=>{dv.textContent='No se pudo copiar'})}catch(err){dv.textContent='No se pudo copiar'}}
   else if(tt){const x=S.inbox.find(y=>y.id===tt.dataset.i2t);if(!x)return;S.inbox=S.inbox.filter(y=>y.id!==x.id);const t=parseTask(x.t);S.tasks.push(t);saveInbox();lset();renderHoy();renderIdeas();lastCap=[{ty:'task',id:t.id,raw:x.t}];showFb()}});
 
+/* ===================== AVISOS (push), SIRI y REVISIÓN ===================== */
+const APPURL='https://pablolaraj8-stack.github.io/chispa/';
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+function atOf(k,hm){const [y,mo,d]=k.split('-').map(Number),[h,mi]=hm.split(':').map(Number);return new Date(y,mo-1,d,h,mi).getTime()}
+function buildRemind(){ensure();const now=Date.now(),out=[];
+  for(let i=0;i<7;i++){const k=addD(i);
+    S.habits.forEach(h=>{if(!h.on||h.kind==='quit'||!sched(h,k)||isDone(h,k))return;const t=effTime(h,k);if(!t)return;const at=atOf(k,t);if(at<=now)return;const pl=planOf(h,k);
+      out.push({id:'h'+h.id+k,at,title:'Ahora toca: '+h.name+(pl?' · '+pl:''),body:h.min||'',url:'./'})})}
+  planTasks();S.tasks.forEach(t=>{if(t.done||!t.slot)return;const at=atOf(t.slot.k,m2t(t.slot.m));if(at<=now)return;out.push({id:'t'+t.id+t.slot.k+t.slot.m,at,title:t.title,body:t.due&&!t.time?dueLab(t.due):'Tarea',url:'./'})});
+  const thisW=wkStart(now),sun=kd(thisW,-6),n=S.inbox.filter(x=>(x.k==='idea'||x.k==='pens')&&wkStart(x.ts)===thisW).length,rev=(S.meta.ideaRev||{})[thisW];
+  if(n&&!rev){const at=atOf(sun,'20:00');if(at>now)out.push({id:'rev'+thisW,at,title:'Revisión de ideas',body:n+' idea'+(n===1?'':'s')+' esta semana',url:'./#ideas'})}
+  if(S.meta.testAt&&S.meta.testAt>now-15*60e3)out.push({id:'test'+S.meta.testAt,at:S.meta.testAt,title:'Chispa',body:'Avisos funcionando ✓',url:'./'});
+  return out.sort((a,b)=>a.at-b.at).slice(0,120)}
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+async function enablePush(){const m=$('#avMsg');try{
+  if(!pushOK()){m.textContent=IOSAPP||!/iP(hone|ad|od)/.test(navigator.userAgent)?'Este navegador no admite avisos':'Abre Chispa desde el icono de inicio';return}
+  const perm=await Notification.requestPermission();if(perm!=='granted'){m.textContent='Permiso denegado · Ajustes → Notificaciones → Chispa';return}
+  ensure();S.push=S.push||{};
+  if(!S.push.pub||!S.push.d){const kp=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);S.push.pub=b64u(await crypto.subtle.exportKey('raw',kp.publicKey));S.push.d=(await crypto.subtle.exportKey('jwk',kp.privateKey)).d}
+  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(sub){const k=sub.options&&sub.options.applicationServerKey;if(k&&b64u(k)!==S.push.pub){await sub.unsubscribe();sub=null}}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(S.push.pub)});
+  S.push.sub=sub.toJSON();S.push.on=1;lset();renderAvisos();m.textContent='Avisos activados ✓'}
+  catch(e){m.textContent='No se pudo activar: '+(e.message||e)}}
+async function disablePush(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}if(S.push){S.push.sub=null;S.push.on=0}lset();renderAvisos()}
+function ensureTopic(){if(!S.meta.inTopic){S.meta.inTopic='chispa-'+Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');saveMeta()}return S.meta.inTopic}
+function openAvisos(){panel(`<h2>Avisos y Siri</h2><div id="avBody"></div><button style="width:100%;margin-top:14px" data-done>Cerrar</button>`);renderAvisos()}
+function renderAvisos(){const b=$('#avBody');if(!b)return;ensure();const nube=!!(SY.token&&SY.gist),on=!!(S.push&&S.push.on&&S.push.sub),topic=S.meta.inTopic,ok='<span class="okc">✓</span>',no='<span class="noc">·</span>';
+  b.innerHTML=`<div class="card av"><h3>Avisos</h3><p class="sm mut">Hábitos y tareas · a su hora · solo si están pendientes</p>
+   <ol class="avl"><li>${nube?ok:no}<span>Nube activa</span>${nube?'':'<button class="mini2" data-av="nube">Activar</button>'}</li>
+   <li>${no}<span>Secreto en GitHub<small>Nombre <b>GIST_TOKEN</b> · valor: tu token</small></span><a class="mini2" href="https://github.com/pablolaraj8-stack/chispa/settings/secrets/actions/new" target="_blank" rel="noopener">Abrir</a></li>
+   <li>${on?ok:no}<span>Avisos en este móvil</span>${on?'<button class="mini2" data-av="off">Quitar</button>':'<button class="mini2 pri" data-av="on">Activar</button>'}</li></ol>
+   ${on?'<button class="ghost" data-av="test">Enviar aviso de prueba</button>':''}<p class="sm" id="avMsg" style="margin-top:8px;font-weight:700"></p></div>
+  <div class="card av"><h3>Siri</h3><p class="sm mut">«Oye Siri, suelta en Chispa»</p>
+   ${topic?`<ol class="sm steps2"><li>Atajos → <b>+</b></li><li>Acción <b>Dictar texto</b></li><li>Acción <b>Obtener contenido de URL</b><br>URL: <code id="avUrl">https://ntfy.sh/${esc(topic)}</code> <button class="mini2" data-av="copy">Copiar</button><br>Método <b>POST</b> · Cuerpo <b>Archivo</b> → <b>Texto dictado</b></li><li>Nombre: <b>Suelta en Chispa</b></li></ol>`:'<button class="ghost" data-av="siri">Preparar</button>'}</div>`}
+$('#sheet').addEventListener('click',async e=>{const b=e.target.closest('[data-av]');if(!b)return;const a=b.dataset.av;
+  if(a==='nube'){closeSheet();setTimeout(openBk,330)}else if(a==='on')enablePush();else if(a==='off')disablePush();
+  else if(a==='test'){S.meta.testAt=Date.now()+60e3;saveMeta();await syncNow();$('#avMsg').textContent=SY.token?'Llegará en unos 10 min':'Activa la nube primero'}
+  else if(a==='siri'){ensureTopic();renderAvisos()}
+  else if(a==='copy'){try{await navigator.clipboard.writeText($('#avUrl').textContent);b.textContent='Copiado'}catch(err){b.textContent='Mantén pulsado para copiar'}}});
+/* buzón de Siri: directo de ntfy y lo que el proceso de GitHub guarda en la nube */
+function inboxTake(items){ensure();S.meta.inSeen=S.meta.inSeen||[];const nw=items.filter(x=>x&&x.id&&x.t&&!S.meta.inSeen.includes(x.id));if(!nw.length)return;
+  S.meta.inSeen=[...S.meta.inSeen,...nw.map(x=>x.id)].slice(-300);capture(nw.map(x=>x.t).join('\n'));saveMeta()}
+async function pollSiri(){const tp=S.meta&&S.meta.inTopic;if(!tp)return;try{const r=await fetch(`https://ntfy.sh/${encodeURIComponent(tp)}/json?poll=1&since=24h`,{cache:'no-store'});if(!r.ok)return;
+  const items=(await r.text()).split('\n').filter(Boolean).map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(m=>m&&m.event==='message').map(m=>({id:m.id,t:m.message}));inboxTake(items)}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollSiri()});
+
 $('#focoBack').onclick=()=>{if(history.length>1)history.back();else location.hash='#hoy'};
 /* ---------- copia de seguridad ---------- */
 function openBk(){cur=null;$('#shBody').innerHTML=`<h2>Nube y copia</h2><div id="syncBox"></div><h3 style="margin-top:20px">Copia manual</h3>
@@ -1502,7 +1558,7 @@ $('#openBk').onclick=openBk;
 if('serviceWorker' in navigator){let reloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const up=()=>reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)up()});setInterval(up,30*60000)}).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||cur||!$('#sos').hidden)return;reloaded=true;location.reload()});}
-restructure();route();drawT();renderSteps();renderInts();nextSpark();renderAll();connect().then(()=>{showSync();syncNow()});
+restructure();route();drawT();renderSteps();renderInts();nextSpark();renderAll();connect().then(()=>{showSync();syncNow();pollSiri()});
 setInterval(()=>{if(!S.ready)return;const t=back(0);if(window._day!==t){if(window._day)sel=t;window._day=t;renderHoy()}else if(!$('#v-hoy').hidden&&$('#sheet').hidden&&document.activeElement===document.body)renderHoy()},60000);
 }
 </script>

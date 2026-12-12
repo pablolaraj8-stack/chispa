@@ -15,7 +15,7 @@ Los datos se guardan en el propio dispositivo y, si conectas un token de GitHub 
 ## Publicar
 Settings → Pages → Deploy from a branch → `main` / root. Queda en `https://pablolaraj8-stack.github.io/chispa/`.
 
-## Recordatorios
-Ver `.github/workflows/recordatorios.yml` (avisos con ntfy).
+## Avisos y Siri
+`.github/workflows/avisos.yml` se ejecuta cada 10 min: envía notificaciones push (Web Push, claves generadas en el móvil) de los hábitos y tareas pendientes y recoge lo dictado a Siri vía ntfy. Necesita el secreto `GIST_TOKEN` (token con permiso `gist`, el mismo de la nube).
 
 Al cambiar archivos, sube `VERSION` en `sw.js` para que los móviles cojan la versión nueva.
