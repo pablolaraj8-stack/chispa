@@ -575,7 +575,7 @@ const DOTS=sv('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="1
 
 const S={habits:[],inbox:[],meta:{reasons:[]},moods:[],writes:[],books:[],toread:[],gym:{tpl:{},sessions:[]},cards:[],piano:{pieces:[],log:{}},reviews:[],updated:0,ready:false};
 let db=null,uid=null,remote=false,sample=null,sel=back(0);
-const LK='chispa.v1',APPV='25',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks','push'];
+const LK='chispa.v1',APPV='26',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks','push'];
 function writeLocal(){const o={updated:S.updated||0};K.forEach(k=>o[k]=S[k]);try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
 function lset(){S.updated=Date.now();writeLocal();syncSoon()}
 function lget(){try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}}
@@ -1338,7 +1338,7 @@ function splitTasks(txt){return txt.split(/\n|;|\.\s+|\s*,?\s+y\s+(?:también|ta
 
 /* planificador: el primer hueco libre antes de la fecha límite */
 const DAYSTART=8*60+30,DAYEND=23*60+30;
-function habDur(h){if(toolType(h)==='gym')return 90;const m=String(h.min||'').match(/(\d+)\s*(min|h\b|hora)/i);if(m)return Math.max(5,Math.min(180,/^h/i.test(m[2])?+m[1]*60:+m[1]));return {gym:90,piano:30,med:15,fr:15,leer:30,rec:30}[toolType(h)]||(icOf(h)==='run'?45:30)}
+function habDur(h){if(toolType(h)==='gym')return 60;const m=String(h.min||'').match(/(\d+)\s*(min|h\b|hora)/i);if(m)return Math.max(5,Math.min(180,/^h/i.test(m[2])?+m[1]*60:+m[1]));return {gym:90,piano:30,med:15,fr:15,leer:30,rec:30}[toolType(h)]||(icOf(h)==='run'?45:30)}
 function busyBase(k){const b=[],w=shiftOf(k);if(w){const cm=commute();b.push([t2m(w.segs[0][0])-cm-10,t2m(w.segs[w.segs.length-1][1])+cm+5])}
   S.habits.forEach(h=>{if(h.on&&h.kind!=='quit'&&sched(h,k)&&!isDone(h,k)){const et=effTime(h,k);if(et){const m=t2m(et);b.push([m,m+habDur(h)])}}});return b}
 let AT={};
