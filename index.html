@@ -97,7 +97,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stro
   <div class="grid" id="grid"></div>
   <div class="parked" id="parked" hidden></div>
   <div id="extras"></div>
-  <div class="card" id="empty" hidden><h2>Empieza con poco</h2><p class="mut">Cada hábito tiene una versión mínima que no da pereza. La racha solo se rompe si fallas dos días seguidos.</p><div class="row" style="justify-content:center"><button class="pri" id="seed">Cargar mis ejemplos</button><button id="seedOwn">Crear uno</button></div></div>
+  <div class="card" id="empty" hidden><h2>Empieza con poco</h2><p class="mut"></p><div class="row" style="justify-content:center"><button class="pri" id="seed">Cargar mis ejemplos</button><button id="seedOwn">Crear uno</button></div></div>
 </section>
 
 <style>
@@ -125,7 +125,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 .ghost{width:100%;margin-top:8px;background:transparent;border:2px dashed var(--line)}
 </style>
 <section id="v-ideas" hidden>
-  <h2 class="pt">Ideas</h2><p class="mut sm" style="margin-top:4px">Todo lo que tengas en la cabeza: algo que hacer, una idea, algo que comprar. Frases sueltas. Yo lo ordeno.</p>
+  <h2 class="pt">Ideas</h2><p class="mut sm" style="margin-top:4px">Tareas · ideas · compras</p>
   <form id="ideaF" class="cap ideacap"><textarea id="ideaIn" rows="1" placeholder="Lo que sea: una tarea, una idea, una compra…" aria-label="Apuntar" enterkeyhint="send"></textarea><button class="pri" id="ideaGo" aria-label="Guardar"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></form>
   <div id="ideaFb"></div>
   <div id="ideaTasks"></div>
@@ -138,16 +138,16 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 <section id="v-foco" hidden>
   <button class="mini2" id="focoBack" style="margin:8px 0 10px">← Volver</button>
   <div class="fstage" id="stage">
-    <input id="task" placeholder="¿Qué es lo único que vas a hacer?" aria-label="Tarea">
+    <input id="task" placeholder="Tarea" aria-label="Tarea">
     <div class="bigring"><svg viewBox="0 0 200 200"><defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc93c"/><stop offset="1" stop-color="#ff6b4a"/></linearGradient></defs><circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="10"/><circle id="rFg" cx="100" cy="100" r="90" fill="none" stroke="url(#gr)" stroke-width="10" stroke-linecap="round" stroke-dasharray="565.5" stroke-dashoffset="0"/></svg><div><div id="rTime">05:00</div><div id="rSub">Solo empezar</div></div></div>
     <div class="pills" id="pres"><button data-m="5" class="on">5 min</button><button data-m="15">15</button><button data-m="25">25</button><button data-m="45">45</button></div>
     <div class="ctl"><button id="reset" aria-label="Reiniciar"><svg class="i" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg></button><button id="go" aria-label="Empezar"><svg viewBox="0 0 24 24" id="goI"><path d="M8 5v14l11-7z"/></svg></button><span style="width:52px"></span></div>
     <div class="snd"><div class="pills" id="snd"><button data-snd="none" class="on">Sin sonido</button><button data-snd="lluvia">Lluvia</button><button data-snd="marron">Ruido marrón</button><button data-snd="rosa">Ruido rosa</button></div><input type="range" id="nzV" min="0" max="1" step=".05" value=".5" aria-label="Volumen del sonido" hidden></div>
   </div>
   <div class="two">
-    <div class="card"><h3>Aparca el pensamiento</h3><p class="mut">Se te cruza algo: lo apuntas y vuelves. No se pierde.</p>
-      <form id="pForm" class="in"><input id="pIn" placeholder="Llamar al banco, idea para un beat…" aria-label="Pensamiento"><button class="pri">Aparcar</button></form><ul class="list" id="pList"></ul></div>
-    <div class="card steps"><h3>Trocéalo</h3><p class="mut">Pasos tan pequeños que el primero sea ridículo.</p>
+    <div class="card"><h3>Aparcar</h3>
+      <form id="pForm" class="in"><input id="pIn" placeholder="Pensamiento" aria-label="Pensamiento"><button class="pri">Aparcar</button></form><ul class="list" id="pList"></ul></div>
+    <div class="card steps"><h3>Pasos</h3>
       <form id="sForm" class="in"><input id="sIn" placeholder="Añadir paso" aria-label="Paso"><button>Añadir</button></form>
       <button id="split" class="ghost" hidden>Que Claude lo trocee</button><ul class="list" id="sList"></ul></div>
   </div>
@@ -157,7 +157,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stro
     <div id="mtDots"></div>
     <div class="pills2" id="mtBeats"><button data-b="2">2/4</button><button data-b="3">3/4</button><button data-b="4" class="on">4/4</button><button data-b="6">6/8</button></div>
     <div class="row"><button class="pri" id="mtGo" style="flex:1">Empezar</button><button id="mtTap">Marcar tempo</button></div>
-    <p class="sm mut">El tiempo con el metrónomo en marcha cuenta como práctica. Con 5 minutos se marca tu hábito de piano.</p>
+    <p class="sm mut">5 min = hábito hecho</p>
     <h3 style="margin-top:4px">Tus piezas</h3><form id="pcForm" class="in"><input id="pcN" placeholder="Pieza o ejercicio" aria-label="Pieza"><input id="pcB" inputmode="numeric" placeholder="bpm" style="max-width:76px" aria-label="Tempo actual"><button>Añadir</button></form><ul class="list" id="pcList"></ul></div>
 </section>
 
@@ -179,19 +179,19 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 <section id="v-sentir" hidden>
   <div class="card">
     <h2>¿Qué hay ahora mismo?</h2>
-    <p class="mut sm" style="margin-top:6px">Ponerle nombre, aunque sea «plano», ya entrena la conexión. Sin juzgar.</p>
+    <p class="mut sm" style="margin-top:6px"></p>
     <div class="bub" id="fams"></div>
     <div id="feelMore" hidden>
       <p class="lab">Más exacto</p><div class="chips" id="words"></div>
       <p class="lab">Intensidad</p><div class="ints" id="ints"></div>
       <p class="lab">¿Dónde lo notas?</p><div class="chips" id="body"></div>
-      <p class="lab">Una frase, si quieres</p><textarea id="fNote" rows="2" placeholder="Lo que no digo es…" style="margin-top:10px"></textarea>
+      <p class="lab">Una frase, si quieres</p><textarea id="fNote" rows="2" placeholder="Una frase" style="margin-top:10px"></textarea>
       <div class="row" style="margin-top:14px"><button class="pri" id="fSave">Guardar</button><span id="fMsg" class="sm mut"></span></div>
     </div>
   </div>
   <div class="music" id="music" hidden></div>
   <div class="card" style="margin-top:16px"><h3>Tus últimas 3 semanas</h3><div class="mstrip" id="mstrip"></div><ul class="list" id="mList"></ul></div>
-  <div class="card" style="margin-top:16px"><h3>Lo que dicen tus datos</h3><p class="mut sm" style="margin-top:4px">Cruzo tu ánimo con tus hábitos. Escala de −5 (muy mal) a +5 (muy bien).</p><ul class="ins" id="insList"></ul></div>
+  <div class="card" style="margin-top:16px"><h3>Lo que dicen tus datos</h3><p class="mut sm" style="margin-top:4px">Ánimo × hábitos · escala −5 a +5</p><ul class="ins" id="insList"></ul></div>
 </section>
 
 <style>
@@ -205,12 +205,12 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 </style>
 <section id="v-chispa" hidden>
   <h2 style="margin-top:6px">Una chispa</h2>
-  <p class="mut sm" style="margin-top:4px">Retos de menos de 10 minutos. Si no apetece, pide otro.</p>
+  <p class="mut sm" style="margin-top:4px">Retos de 10 min</p>
   <div class="cats" id="cats"></div>
   <div class="spark" id="spark"><span class="k" id="sparkK"></span><p id="sparkT"></p><div class="row"><button class="w" id="nextS">Otra</button><button id="saveS">Guardar</button><button id="askS" hidden>Que la invente Claude</button></div></div>
-  <div class="card" style="margin-top:16px"><h3>Ideas sonoras</h3><p class="mut sm" style="margin-top:4px">Una melodía, un ritmo, una frase cantada. Grábala antes de que se escape. Se guardan en este dispositivo.</p>
+  <div class="card" style="margin-top:16px"><h3>Ideas sonoras</h3><p class="mut sm" style="margin-top:4px">Melodías · ritmos · letras</p>
     <div class="recbox"><button class="recb" id="recBtn" aria-label="Grabar"><span class="dot"></span></button><div><b id="recT">Grabar una idea</b><p class="sm mut" id="recMsg"></p></div></div><ul class="list" id="recList"></ul></div>
-  <div class="card" style="margin-top:16px"><h3>Banco de ideas</h3><p class="mut sm" style="margin-top:4px">Lo que guardas aquí y lo que aparcas en Foco.</p><ul class="list" id="iList"></ul></div>
+  <div class="card" style="margin-top:16px"><h3>Banco de ideas</h3><p class="mut sm" style="margin-top:4px"></p><ul class="list" id="iList"></ul></div>
 </section>
 
 <style>
@@ -254,27 +254,27 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 </style>
 <section id="v-letras" hidden>
   <h2 style="margin-top:6px">Letras</h2>
-  <p class="mut sm" style="margin-top:4px">Escribir para pensar mejor. Leer para tener con qué.</p>
+  <p class="mut sm" style="margin-top:4px"></p>
   <div class="seg2" id="lseg"><button data-l="esc" class="on">Escribir</button><button data-l="leer">Leer</button><button data-l="fr">Francés</button></div>
 
   <div id="l-esc">
     <div class="word" id="word"></div>
     <div class="modes" id="modes"></div>
     <div class="editor" id="editor"></div>
-    <div class="card nb"><h3>Tu cuaderno</h3><p class="mut sm" style="margin-top:4px">Nadie lo lee más que tú. Vuelve a lo que escribiste hace semanas: ahí se nota el cambio.</p><div id="nbList"></div></div>
+    <div class="card nb"><h3>Tu cuaderno</h3><p class="mut sm" style="margin-top:4px">Privado</p><div id="nbList"></div></div>
   </div>
 
   <div id="l-leer" hidden>
     <div id="bookBox"></div>
     <div class="card" style="margin-top:14px" id="quoteCard" hidden><h3>Frases que te han tocado</h3><form id="qForm" class="in" style="margin-top:10px"><input id="qIn" placeholder="Copia aquí una frase del libro" aria-label="Frase"><button class="pri">Guardar</button></form><ul class="qs" id="qList"></ul></div>
-    <div class="card" style="margin-top:14px" id="trCard" hidden><h3>Para leer</h3><p class="mut sm" style="margin-top:4px">Tu estante «Quiero leer» de Goodreads. Toca uno para empezarlo.</p><ul class="list" id="trList"></ul></div>
+    <div class="card" style="margin-top:14px" id="trCard" hidden><h3>Para leer</h3><p class="mut sm" style="margin-top:4px">Desde Goodreads</p><ul class="list" id="trList"></ul></div>
     <div class="card" style="margin-top:14px"><h3>Tu estantería</h3><p class="mut sm" style="margin-top:4px" id="shelfP"></p><div class="shelf" id="shelf"></div></div>
-    <div class="card gr" style="margin-top:14px"><h3>Goodreads</h3><p class="mut sm" style="margin-top:4px">Goodreads ya no deja conectar apps, pero puedes traer tu biblioteca: en la web de Goodreads ve a <b>My Books → Import and export → Export Library</b>, descarga el archivo y cárgalo aquí. Puedes repetirlo cuando quieras: no duplica libros.</p>
+    <div class="card gr" style="margin-top:14px"><h3>Goodreads</h3><p class="mut sm" style="margin-top:4px">goodreads.com → My Books → Import and export → Export Library</p>
       <label class="fld">Archivo de Goodreads (.csv)<input type="file" id="grIn" accept=".csv,text/csv"></label><p class="sm" id="grMsg" style="margin-top:8px;font-weight:700"></p></div>
   </div>
   <div id="l-fr" hidden>
     <div id="frBox" style="margin-top:14px"></div>
-    <div class="card" style="margin-top:14px"><h3>Añade tus palabras</h3><p class="mut sm" style="margin-top:4px">Las que te encuentres en canciones, series o en Duolingo. <span id="frMine"></span></p><form id="frAdd" style="display:grid;gap:8px;margin-top:10px"><input id="frF" placeholder="En francés" aria-label="En francés" lang="fr"><input id="frE" placeholder="En español" aria-label="En español"><button class="pri">Añadir al mazo</button></form></div>
+    <div class="card" style="margin-top:14px"><h3>Añade tus palabras</h3><p class="mut sm" style="margin-top:4px"><span id="frMine"></span></p><form id="frAdd" style="display:grid;gap:8px;margin-top:10px"><input id="frF" placeholder="En francés" aria-label="En francés" lang="fr"><input id="frE" placeholder="En español" aria-label="En español"><button class="pri">Añadir al mazo</button></form></div>
   </div>
 </section>
 
@@ -332,7 +332,7 @@ nav a.on{opacity:1;background:rgba(127,127,127,.22)}nav a.on svg{color:#ffc93c}
 #sos button{background:rgba(255,255,255,.12);color:#fff}#sos .pri{background:var(--acc)}
 </style>
 <div id="sos" hidden role="dialog" aria-modal="true" aria-label="Antojo"><div class="in2">
-  <h2>El antojo sube y baja</h2><p style="opacity:.7">Dura unos minutos. Respira con el círculo hasta que acabe.</p>
+  <h2>El antojo sube y baja</h2><p style="opacity:.7">Respira con el círculo</p>
   <div class="breath" id="breath"></div><div id="sosPh">Inhala</div><div id="sosC">3:00</div>
   <p style="font-weight:900;margin-top:10px">Por qué lo dejas</p><ul id="sosR"></ul>
   <div class="row" style="justify-content:center;margin-top:8px"><button class="pri" id="sosWin">Lo he superado</button><button id="sosX">Cerrar</button></div>
@@ -470,6 +470,10 @@ h2.pt{margin-top:8px}
 .czl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.czl li{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:16px;padding:6px 8px;min-height:50px}
 .czl .bt{flex:1;font-weight:700}.czl li.got .bt{text-decoration:line-through;color:var(--mut)}.tck.on{background:#22a868;border-color:#22a868}.tck.on svg{opacity:1;stroke:#fff}
 .iact{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.iact button{min-height:32px;padding:0 10px;font-size:12px;border-radius:12px;background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+
+p.mut:empty,p.sm:empty{display:none}
+
+.steps2 a{color:var(--acc)}
 </style>
 <style>
 /* ===== capa de pulido ===== */
@@ -562,7 +566,7 @@ const DOTS=sv('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="1
 
 const S={habits:[],inbox:[],meta:{reasons:[]},moods:[],writes:[],books:[],toread:[],gym:{tpl:{},sessions:[]},cards:[],piano:{pieces:[],log:{}},reviews:[],updated:0,ready:false};
 let db=null,uid=null,remote=false,sample=null,sel=back(0);
-const LK='chispa.v1',APPV='22',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks'];
+const LK='chispa.v1',APPV='23',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks'];
 function writeLocal(){const o={updated:S.updated||0};K.forEach(k=>o[k]=S[k]);try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
 function lset(){S.updated=Date.now();writeLocal();syncSoon()}
 function lget(){try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}}
@@ -711,11 +715,11 @@ function renderSheet(){const h=cur,c=colOf(h),ic=icOf(h),q=h.kind==='quit';
   const s0=new Date(t);s0.setDate(t.getDate()-34);const off=(s0.getDay()+6)%7;s0.setDate(s0.getDate()-off);
   for(let d=new Date(s0);d<=t;d.setDate(d.getDate()+1)){const k=ds(d),v=h.log[k];let cl=sched(h,k)?'':'r';if(q){if(v===0)cl='y';else if(typeof v==='number')cl=v<5?'s2':'s1'}else if(v)cl='y';cal+=`<span class="${cl}${k===back(0)?' t':''}" title="${k}">${d.getDate()}</span>`}
   $('#shBody').innerHTML=`<div style="--c:${c}">
-  <div class="shd"><span class="ic">${sv(ICONS[ic])}</span><div><h2>${esc(h.name)||'Nuevo hábito'}</h2><p class="mut sm">${q?'Para dejar algo: cuentas cada día':(h.days&&h.days.length?'Marca la versión mínima los días que toca':'Marca la versión mínima cada día')}</p></div></div>
+  <div class="shd"><span class="ic">${sv(ICONS[ic])}</span><div><h2>${esc(h.name)||'Nuevo hábito'}</h2><p class="mut sm">${q?'Contador diario':(h.days&&h.days.length?'Días concretos':'Diario')}</p></div></div>
   ${h._new?'':`<div class="stats"><div><b>${streak(h)}</b><span>${q?'días seguidos sin':'racha flexible'}</span></div><div><b>${q?(h.won||0):best(h)}</b><span>${q?'antojos superados':'mejor racha'}</span></div><div><b>${monthCount(h)}</b><span>${q?'días a cero este mes':'días este mes'}</span></div></div>
   <div class="cal">${cal}</div>`}
   <label class="fld">Nombre<input data-f="name" value="${esc(h.name)}" placeholder="Piano, leer, agua…"></label>
-  <label class="fld">${q?'Objetivo':'Versión mínima (que no dé pereza)'}<input data-f="min" value="${esc(h.min)}" placeholder="${q?'menos que la semana pasada':'5 minutos'}"></label>
+  <label class="fld">${q?'Objetivo':'Mínimo'}<input data-f="min" value="${esc(h.min)}" placeholder="${q?'menos que la semana pasada':'5 minutos'}"></label>
   ${q?'':`<div class="fld">Qué días toca <span style="font-weight:600">(${h.days&&h.days.length?h.days.length+' a la semana':'todos los días'})</span><div class="dpk">${DI.map((d,i)=>`<button data-day="${d}" class="${(h.days||[]).includes(d)?'on':''}" aria-label="${DN[d]}">${DL[i]}</button>`).join('')}</div>${(h.days||[]).length?`<div class="plan">${DI.filter(d=>h.days.includes(d)).map(d=>`<label><span>${DN[d]}</span><input data-plan="${d}" value="${esc((h.plan||{})[d]||'')}" placeholder="Qué toca (opcional)"></label>`).join('')}</div>`:''}</div>`}
   ${q?'':`<div class="fld">Hora del aviso<div class="tin2"><input type="time" data-f="time" value="${esc(h.time||'')}" aria-label="Hora preferida"><select data-f="when" aria-label="Si coincide con el trabajo"><option value="auto" ${(h.when||'auto')==='auto'?'selected':''}>Si trabajo, al salir</option><option value="before" ${h.when==='before'?'selected':''}>Días de trabajo: 1 h antes de entrar</option><option value="after" ${h.when==='after'?'selected':''}>Días de trabajo: siempre al salir</option><option value="fixed" ${h.when==='fixed'?'selected':''}>No mover nunca</option></select></div></div>`}
   ${!q&&toolType(h)==='gym'?`<div class="fld">Dónde registro los entrenos<div class="seg"><button data-ext="hevy" class="${h.ext==='hevy'?'on':''}">En Hevy</button><button data-ext="chispa" class="${h.ext!=='hevy'?'on':''}">En Chispa</button></div></div>`:''}
@@ -723,8 +727,8 @@ function renderSheet(){const h=cur,c=colOf(h),ic=icOf(h),q=h.kind==='quit';
   <div class="fld">Icono<div class="icp">${Object.keys(ICONS).map(k=>`<button data-ic="${k}" class="${k===ic?'on':''}" aria-label="${k}">${sv(ICONS[k])}</button>`).join('')}</div></div>
   <div class="fld">Color<div class="sw">${COLORS.map(x=>`<button data-col="${x}" style="--sc:${x}" class="${x===c?'on':''}" aria-label="Color ${x}"></button>`).join('')}</div></div>
   ${q?`<div class="fld">Tus números<div class="nums3"><label>Precio del paquete (€)<input data-f="price" inputmode="decimal" value="${esc(h.price||'')}" placeholder="5,50"></label><label>Cigarrillos por paquete<input data-f="per" inputmode="numeric" value="${esc(h.per||'20')}"></label><label>Fumabas al día antes<input data-f="base" inputmode="numeric" value="${esc(h.base||'')}" placeholder="10"></label></div></div>`:''}
-  ${q?`<label class="fld">Por qué lo dejas (uno por línea; salen en «Tengo un antojo»)<textarea data-f="reasons" rows="3">${esc(S.meta.reasons.join('\n'))}</textarea></label>`:''}
-  <label class="tg"><span><b>En foco</b><br><span class="sm mut">Quítalo para aparcarlo sin perder el historial</span></span><input type="checkbox" data-f="on" ${h.on?'checked':''}></label>
+  ${q?`<label class="fld">Motivos (uno por línea)<textarea data-f="reasons" rows="3">${esc(S.meta.reasons.join('\n'))}</textarea></label>`:''}
+  <label class="tg"><span><b>En foco</b><br><span class="sm mut">Desactivado = aparcado</span></span><input type="checkbox" data-f="on" ${h.on?'checked':''}></label>
   <button class="pri" style="width:100%;margin-top:18px" data-done>Listo</button>
   ${h._new?'':'<button class="del" data-del>Borrar hábito</button>'}</div>`}
 $('#sheet').addEventListener('input',e=>{if(cur&&e.target.dataset.plan!=null){cur.plan=cur.plan||{};cur.plan[e.target.dataset.plan]=e.target.value;if(!cur._new)saveH(cur);renderHoy();return}const f=e.target.dataset.f;if(!f||!cur)return;
@@ -746,7 +750,7 @@ $('#scrim').onclick=closeSheet;
 /* ---------- antojo ---------- */
 let sosT=null,sosH=null;
 function openSos(h){sosH=h;$('#sos').hidden=false;const r=S.meta.reasons.filter(Boolean);
-  $('#sosR').innerHTML=r.length?r.map(x=>`<li>${esc(x)}</li>`).join(''):'<li>Añade tus razones desde los tres puntos del hábito</li>';
+  $('#sosR').innerHTML=r.length?r.map(x=>`<li>${esc(x)}</li>`).join(''):'<li>Sin razones apuntadas</li>';
   const ph=[['Inhala',1],['Aguanta',1],['Exhala',.55],['Aguanta',.55]],end=Date.now()+180000;let last=-1;
   const tick=()=>{const left=Math.max(0,end-Date.now()),s=Math.ceil(left/1000);$('#sosC').textContent=Math.floor(s/60)+':'+pad(s%60);
     const step=Math.floor((180000-left)/4000);if(step!==last){last=step;const q=ph[step%4];$('#sosPh').textContent=q[0];$('#breath').style.transform=`scale(${q[1]})`}
@@ -805,7 +809,7 @@ $('#fams').innerHTML=FAM.map(f=>`<button data-f="${f.k}" style="--c:${f.c}"><i><
 $('#body').innerHTML=BODY.map(b=>`<button data-b="${b}">${b}</button>`).join('');
 function renderInts(){$('#ints').innerHTML=[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${n<=F.int?'on':''}" aria-label="Intensidad ${n}">${n}</button>`).join('')}
 function renderMusic(f){const m=$('#music');m.hidden=false;m.style.setProperty('--c1',f.c);
-  m.innerHTML=`<p class="sm" style="font-weight:900;opacity:.85">Llévalo a la música</p><p class="idea">${f.m[3]}</p><dl><div><dt>Tonalidad</dt><dd>${f.m[0]}</dd></div><div><dt>Modo</dt><dd>${f.m[1]}</dd></div><div><dt>Tempo</dt><dd>${f.m[2]}</dd></div></dl><p class="sm" style="opacity:.7">Un boceto de 10 minutos. No tiene que salir bien.</p><button class="recgo" id="recFromMood"><span></span>Grabar este boceto</button>`;$('#recFromMood').onclick=()=>{goCrear('chispa');startRec(f.k)}}
+  m.innerHTML=`<p class="sm" style="font-weight:900;opacity:.85">Llévalo a la música</p><p class="idea">${f.m[3]}</p><dl><div><dt>Tonalidad</dt><dd>${f.m[0]}</dd></div><div><dt>Modo</dt><dd>${f.m[1]}</dd></div><div><dt>Tempo</dt><dd>${f.m[2]}</dd></div></dl><p class="sm" style="opacity:.7"></p><button class="recgo" id="recFromMood"><span></span>Grabar este boceto</button>`;$('#recFromMood').onclick=()=>{goCrear('chispa');startRec(f.k)}}
 $('#fams').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;F.fam=FAM.find(f=>f.k===b.dataset.f);F.word=null;
   [...$('#fams').children].forEach(x=>x.classList.toggle('on',x===b));$('#feelMore').hidden=false;$('#fMsg').textContent='';$('#ints').style.setProperty('--fc',F.fam.c);
   $('#words').innerHTML=F.fam.w.map(w=>`<button data-w="${w}">${w}</button>`).join('');renderMusic(F.fam)};
@@ -868,14 +872,14 @@ $('#modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;wm=b.d
 function stopW(){clearInterval(wTmr);wTmr=null}
 function renderEditor(){const m=MODES[wm],p=curPrompt(),ed=$('#editor');
   const head=`<div class="row" style="justify-content:space-between"><span class="sm" style="font-weight:900;color:${m.c}">${m.n}</span><button class="x" id="nextP" aria-label="Otra propuesta" style="width:auto;padding:0 12px;min-height:36px;font-size:14px;color:var(--ink);background:var(--soft)">Otra</button></div>`;
-  if(wm==='dialogo'){ed.innerHTML=head+`<p class="prompt">${esc(p)}</p><div class="names"><input id="nA" value="${esc(dNames[0])}" aria-label="Nombre de la voz A"><input id="nB" value="${esc(dNames[1])}" aria-label="Nombre de la voz B"></div><div class="dlg" id="dlg"></div><textarea id="dIn" rows="2" style="margin-top:12px" placeholder="Escribe lo que dice una de las voces…"></textarea><div class="row" style="margin-top:10px"><button id="sayA" style="flex:1;font-size:14px">${esc(dNames[0])}</button><button id="sayB" style="flex:1;font-size:14px;background:#8a63f2;color:#fff">${esc(dNames[1])}</button></div><div class="wbar"><span class="sm mut">Deja que discutan. Al final, escribe qué has descubierto.</span><button class="pri" id="wSave">Guardar</button></div>`;
+  if(wm==='dialogo'){ed.innerHTML=head+`<p class="prompt">${esc(p)}</p><div class="names"><input id="nA" value="${esc(dNames[0])}" aria-label="Nombre de la voz A"><input id="nB" value="${esc(dNames[1])}" aria-label="Nombre de la voz B"></div><div class="dlg" id="dlg"></div><textarea id="dIn" rows="2" style="margin-top:12px" placeholder="Escribe lo que dice una de las voces…"></textarea><div class="row" style="margin-top:10px"><button id="sayA" style="flex:1;font-size:14px">${esc(dNames[0])}</button><button id="sayB" style="flex:1;font-size:14px;background:#8a63f2;color:#fff">${esc(dNames[1])}</button></div><div class="wbar"><span class="sm mut"></span><button class="pri" id="wSave">Guardar</button></div>`;
     renderDlg();
     $('#nA').oninput=e=>{dNames[0]=e.target.value||'A';renderDlg()};$('#nB').oninput=e=>{dNames[1]=e.target.value||'B';renderDlg()};
     const say=w=>{const t=$('#dIn').value.trim();if(!t)return;dlg.push([w,t]);$('#dIn').value='';renderDlg();$('#dIn').focus()};
     $('#sayA').onclick=()=>say(0);$('#sayB').onclick=()=>say(1);
-  }else if(wm==='tres'){const d=draft.tres||{};ed.innerHTML=head+`<p class="prompt">Cuenta una idea de tres maneras distintas</p><div class="three"><label>La idea<input id="t0" value="${esc(d.t0||'')}" placeholder="${esc(p)}"></label><label>En una sola frase<textarea id="t1" rows="2">${esc(d.t1||'')}</textarea></label><label>Como metáfora: «es como…»<textarea id="t2" rows="2">${esc(d.t2||'')}</textarea></label><label>Para un niño de 8 años<textarea id="t3" rows="3">${esc(d.t3||'')}</textarea></label></div><div class="wbar"><span class="sm mut">Cambiar de forma te obliga a entender la idea de verdad.</span><button class="pri" id="wSave">Guardar</button></div>`;
+  }else if(wm==='tres'){const d=draft.tres||{};ed.innerHTML=head+`<p class="prompt">Tres formas</p><div class="three"><label>La idea<input id="t0" value="${esc(d.t0||'')}" placeholder="${esc(p)}"></label><label>En una sola frase<textarea id="t1" rows="2">${esc(d.t1||'')}</textarea></label><label>Como metáfora: «es como…»<textarea id="t2" rows="2">${esc(d.t2||'')}</textarea></label><label>Para un niño de 8 años<textarea id="t3" rows="3">${esc(d.t3||'')}</textarea></label></div><div class="wbar"><span class="sm mut"></span><button class="pri" id="wSave">Guardar</button></div>`;
     ed.querySelectorAll('.three input,.three textarea').forEach(x=>x.oninput=()=>{draft.tres={t0:$('#t0').value,t1:$('#t1').value,t2:$('#t2').value,t3:$('#t3').value};saveDraft()});
-  }else{const t=draft[wm]||'';ed.innerHTML=head+`<p class="prompt">${esc(p)}</p><div class="prog"><i id="wProg"></i></div><textarea class="paper" id="paper" placeholder="Empieza por cualquier palabra…">${esc(t)}</textarea><div class="wbar"><span class="sm mut" id="wc">${wcount(t)} palabras</span><div class="row"><button id="wGo">${wm==='libre'?'5 min sin parar':'Temporizador 5 min'}</button><button class="pri" id="wSave">Guardar</button></div></div>`;
+  }else{const t=draft[wm]||'';ed.innerHTML=head+`<p class="prompt">${esc(p)}</p><div class="prog"><i id="wProg"></i></div><textarea class="paper" id="paper" placeholder="Escribe">${esc(t)}</textarea><div class="wbar"><span class="sm mut" id="wc">${wcount(t)} palabras</span><div class="row"><button id="wGo">${wm==='libre'?'5 min sin parar':'Temporizador 5 min'}</button><button class="pri" id="wSave">Guardar</button></div></div>`;
     $('#paper').oninput=e=>{draft[wm]=e.target.value;saveDraft();$('#wc').textContent=wcount(e.target.value)+' palabras'};
     $('#wGo').onclick=()=>{if(wTmr){stopW();$('#wGo').textContent='Seguir';return}wEnd=Date.now()+300000;$('#paper').focus();$('#wGo').textContent='Pausa';
       wTmr=setInterval(()=>{const left=Math.max(0,wEnd-Date.now());const pr=$('#wProg');if(pr)pr.style.width=(100-left/3000)+'%';if(!left){stopW();const g=$('#wGo');if(g)g.textContent='¡Hecho!';chime()}},500)};
@@ -883,7 +887,7 @@ function renderEditor(){const m=MODES[wm],p=curPrompt(),ed=$('#editor');
   $('#nextP').onclick=()=>{customP='';wpI++;renderEditor()};
   $('#wSave').onclick=saveWriting;
 }
-function renderDlg(){const box=$('#dlg');if(!box)return;box.innerHTML=dlg.length?dlg.map(([w,t],i)=>`<p class="${w?'b':'a'}"><small>${esc(dNames[w])}</small>${esc(t)}</p>`).join(''):'<p class="a mut"><small>Ejemplo</small>Escribe lo que diría la parte de ti que duda, y luego deja que conteste la otra.</p>'}
+function renderDlg(){const box=$('#dlg');if(!box)return;box.innerHTML=dlg.length?dlg.map(([w,t],i)=>`<p class="${w?'b':'a'}"><small>${esc(dNames[w])}</small>${esc(t)}</p>`).join(''):'<p class="a mut"><small>Ejemplo</small>Una voz duda, la otra responde</p>'}
 function saveWriting(){let text='';const p=curPrompt();
   if(wm==='dialogo'){if(!dlg.length)return;text=dlg.map(([w,t])=>dNames[w]+': '+t).join('\n')}
   else if(wm==='tres'){const d=draft.tres||{};if(!(d.t1||d.t2||d.t3))return;text=`Idea: ${d.t0||p}\n\nEn una frase: ${d.t1||''}\n\nComo metáfora: ${d.t2||''}\n\nPara un niño: ${d.t3||''}`}
@@ -891,7 +895,7 @@ function saveWriting(){let text='';const p=curPrompt();
   S.writes.unshift({id:uidGen(),ts:Date.now(),date:back(0),mode:wm,prompt:wm==='tres'?((draft.tres||{}).t0||p):p,text});
   if(wm==='dialogo')dlg=[];else if(wm==='tres')draft.tres={};else draft[wm]='';saveDraft();stopW();lset();
   autoHabit(/escrib|diario/);burst($('#wSave'),MODES[wm].c);customP='';renderEditor();renderNb()}
-function renderNb(){$('#nbList').innerHTML=S.writes.length?S.writes.slice(0,30).map(w=>`<details><summary><span>${new Date(w.ts).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</span><em>${esc(w.prompt)}</em></summary><div class="tx">${esc(w.text)}</div><div class="row" style="padding-bottom:12px"><span class="sm mut" style="flex:1">${esc(MODES[w.mode]?.n||'')} · ${wcount(w.text)} palabras</span><button class="x" data-wd="${esc(w.id)}" style="width:auto;padding:0 12px">Borrar</button></div></details>`).join(''):'<p class="mut sm" style="margin-top:10px">Aún vacío. Lo primero que escribas aparecerá aquí.</p>'}
+function renderNb(){$('#nbList').innerHTML=S.writes.length?S.writes.slice(0,30).map(w=>`<details><summary><span>${new Date(w.ts).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</span><em>${esc(w.prompt)}</em></summary><div class="tx">${esc(w.text)}</div><div class="row" style="padding-bottom:12px"><span class="sm mut" style="flex:1">${esc(MODES[w.mode]?.n||'')} · ${wcount(w.text)} palabras</span><button class="x" data-wd="${esc(w.id)}" style="width:auto;padding:0 12px">Borrar</button></div></details>`).join(''):'<p class="mut sm" style="margin-top:10px">Vacío</p>'}
 $('#nbList').onclick=e=>{const b=e.target.closest('[data-wd]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro?';return}S.writes=S.writes.filter(w=>w.id!==b.dataset.wd);lset();renderNb()};
 function autoHabit(re){const h=S.habits.find(x=>x.kind!=='quit'&&re.test((x.name||'').toLowerCase()));if(h&&!h.log[back(0)]){h.log[back(0)]=1;saveH(h);renderHoy()}}
 
@@ -901,9 +905,9 @@ const curBook=()=>S.books.find(b=>!b.done&&!b.dropped);
 function readDays(){const days=new Set();S.books.forEach(b=>Object.keys(b.log||{}).forEach(k=>{if(b.log[k]>0)days.add(k)}));let n=0,i=days.has(back(0))?0:1;while(days.has(back(i))){n++;i++}return n}
 function renderBook(){const b=curBook(),box=$('#bookBox');$('#quoteCard').hidden=!b;
   const hasH=S.habits.some(x=>/le[ec]r|lectura/.test((x.name||'').toLowerCase()));
-  if(!b){box.innerHTML=`<div class="card" style="margin-top:14px"><h3>¿Qué vas a leer?</h3><p class="mut sm" style="margin-top:4px">Mínimo diario: 10 páginas. Y si un libro no te engancha, se cambia: dejarlo no es fracasar.</p>
+  if(!b){box.innerHTML=`<div class="card" style="margin-top:14px"><h3>¿Qué vas a leer?</h3><p class="mut sm" style="margin-top:4px">Mínimo: 10 páginas</p>
     <form id="bForm" style="display:grid;gap:10px;margin-top:12px"><input id="bT" placeholder="Título" aria-label="Título" required><input id="bA" placeholder="Autor (opcional)" aria-label="Autor"><input id="bP" type="number" inputmode="numeric" min="1" placeholder="Número de páginas" aria-label="Páginas" required><button class="pri">Empezar a leer</button></form>
-    ${hasH?'':'<button id="addRead" class="ghost">Añadir «Leer» a mis hábitos</button>'}</div>`;
+    ${hasH?'':'<button id="addRead" class="ghost">+ Hábito «Leer»</button>'}</div>`;
     $('#bForm').onsubmit=e=>{e.preventDefault();const t=$('#bT').value.trim(),pg=+$('#bP').value;if(!t||!pg)return;S.books.push({id:uidGen(),title:t,author:$('#bA').value.trim(),pages:pg,page:0,log:{},quotes:[],start:back(0),color:BCOL[S.books.length%BCOL.length]});lset();renderLeer()};
   }else{const today=b.log[back(0)]||0,pct=Math.min(100,Math.round(b.page/b.pages*100)),rd=readDays();
     const left=b.pages-b.page,days=Object.values(b.log).filter(v=>v>0).length,rate=days?Math.max(1,Math.round(Object.values(b.log).reduce((a,c)=>a+c,0)/days)):10;
@@ -912,7 +916,7 @@ function renderBook(){const b=curBook(),box=$('#bookBox');$('#quoteCard').hidden
     <p style="font-size:20px;font-weight:900">${today?`Hoy: ${today} páginas`:'Hoy aún no has leído'}${rd>1?` · ${rd} días seguidos`:''}</p>
     <div class="row"><button data-pp="5">+5</button><button data-pp="10">+10</button><input id="bPage" type="number" inputmode="numeric" placeholder="Voy por…" aria-label="Página actual"><button class="pri" id="bSet">Apuntar</button></div>
     <div class="row"><button id="bWrite" style="flex:1">Escribir sobre lo leído</button><button id="bDrop">Cambiar de libro</button></div><a class="grl" href="${grLink(b)}" target="_blank" rel="noopener">Ver en Goodreads</a></div>
-    ${hasH?'':'<button id="addRead" class="ghost">Añadir «Leer» a mis hábitos</button>'}`;
+    ${hasH?'':'<button id="addRead" class="ghost">+ Hábito «Leer»</button>'}`;
     const setPage=p=>{p=Math.max(0,Math.min(b.pages,Math.round(p)));const d=p-b.page;if(d>0){b.log[back(0)]=(b.log[back(0)]||0)+d;autoHabit(/le[ec]r|lectura/)}b.page=p;
       if(p>=b.pages){b.done=back(0);burst($('#bSet')||document.body,'#ffc93c')}lset();renderLeer()};
     box.querySelectorAll('[data-pp]').forEach(x=>x.onclick=()=>setPage(b.page+ +x.dataset.pp));
@@ -998,7 +1002,7 @@ function openGym(h,k){ensure();const lab=planOf(h,k)||'Entreno',key=lab.toLowerC
   G={h,k,lab,key,ex:ex0?JSON.parse(JSON.stringify(ex0.ex)):names.map(n=>{const l=lastOf(n,k);return{n,sets:Array.from({length:l?l.sets.length:3},()=>({r:'',kg:''}))}})};
   panel(gymHTML())}
 function gymHTML(){const c=colOf(G.h);return `<div style="--c:${c}"><div class="shd"><span class="ic">${sv(ICONS.gym)}</span><div><h2>${esc(G.lab)}</h2><p class="mut sm">${new Date(G.k+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}</p></div></div>
-  <p class="sm mut" style="margin-top:12px">En gris, lo que hiciste la última vez. Escribe lo de hoy o pulsa «Igual que la última vez».</p>
+  <p class="sm mut" style="margin-top:12px"></p>
   ${G.ex.map((e,i)=>{const l=lastOf(e.n,G.k),hs=hist(e.n);return `<div class="exc"><div class="exh"><b>${esc(e.n)}</b>${spark(hs)}<button class="x" data-gx="${i}" aria-label="Quitar ${esc(e.n)}">${XI}</button></div>
   <p class="sm mut">${l?'Última vez: '+l.sets.map(s=>`${esc(s.r||'?')}×${esc(s.kg||0)}`).join(' · ')+' kg':'Primera vez'}${hs.length>1?' · récord '+Math.max(...hs)+' kg':''}</p>
   <div class="sets">${e.sets.map((s,j)=>{const ls=l&&l.sets[j];return `<div class="set"><span>${j+1}</span><input inputmode="numeric" data-gr="${i}.${j}" value="${esc(s.r)}" placeholder="${ls?esc(ls.r):'reps'}" aria-label="Repeticiones serie ${j+1}"><i>×</i><input inputmode="decimal" data-gk="${i}.${j}" value="${esc(s.kg)}" placeholder="${ls?esc(ls.kg):'kg'}" aria-label="Kilos serie ${j+1}"><em>kg</em></div>`}).join('')}</div>
@@ -1024,7 +1028,7 @@ const MIL=[[20,'baja el pulso'],[720,'el monóxido de carbono en sangre vuelve a
 function quitExtra(h){const sv2=saved(h);let t='';
   if(h.last){const m=(Date.now()-h.last)/60000,nx=MIL.find(x=>x[0]>m);t+=`<div class="qx"><b>${since(Date.now()-h.last)}</b><span>desde el último${nx?` · a las ${since(nx[0]*60000)}, ${nx[1]}`:''}</span></div>`}
   if(sv2!==null)t+=`<div class="qx"><b>${sv2.toFixed(2).replace('.',',')} €</b><span>ahorrados desde que lo apuntas</span></div>`;
-  else t+=`<p class="sm" style="opacity:.75;grid-column:1/-1">Pon el precio del paquete y lo que fumabas en los tres puntos para ver lo que ahorras.</p>`;
+  else t+=`<p class="sm" style="opacity:.75;grid-column:1/-1">Añade precio y consumo en ⋯</p>`;
   return `<div class="qxs">${t}</div>`}
 
 /* ---- Ánimo × hábitos ---- */
@@ -1037,7 +1041,7 @@ function insights(){const dm=dayMood(),days=Object.keys(dm);if(days.length<5)ret
   const rd=k=>S.books.some(b=>(b.log||{})[k]>0);cmp(rd,k=>!rd(k),d=>d>0?`Los días que lees, tu ánimo está <b>${n1(d)} puntos más alto</b>.`:`Los días que lees tu ánimo no sube; quizá lees cuando ya estás cansado.`);
   return out.sort((a,b)=>b.d-a.d)}
 function renderIns(){const el=$('#insList');if(!el)return;const ins=insights(),n=Object.keys(dayMood()).length;
-  el.innerHTML=ins.length?ins.slice(0,4).map(x=>`<li>${x.t}</li>`).join(''):`<li class="mut">Llevas <b>${n}</b> ${n===1?'día':'días'} con registro de ánimo. A partir de 5, y con días en que haces y no haces cada hábito, empezarán a salir patrones tuyos aquí.</li>`}
+  el.innerHTML=ins.length?ins.slice(0,4).map(x=>`<li>${x.t}</li>`).join(''):`<li class="mut">${Math.min(n,5)}/5 días de registro</li>`}
 
 /* ---- Revisión semanal ---- */
 function openWeek(){ensure();const ks=[...Array(7)].map((_,i)=>back(6-i)),pk=[...Array(7)].map((_,i)=>back(13-i));
@@ -1050,11 +1054,11 @@ function openWeek(){ensure();const ks=[...Array(7)].map((_,i)=>back(6-i)),pk=[..
   panel(`<h2>Tu semana</h2><p class="mut sm" style="margin-top:4px">${fmt(ks[0])} – ${fmt(ks[6])}</p>
   ${rows.length?`<div class="wk">${rows.map(r=>`<div class="wkr" style="--c:${colOf(r.h)}"><span>${esc(r.h.name)}</span><div class="wkb"><i style="width:${r.sc?Math.min(100,r.d/r.sc*100):0}%"></i></div><b>${r.d}/${r.sc}</b></div>`).join('')}</div>`:''}
   <div class="stats">${tiles.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
-  <div class="card"><p>${tf?`Emoción que más se ha repetido: <b style="color:${tf.c}">${tf.n.toLowerCase()}</b> (${top[1]} ${top[1]===1?'vez':'veces'}).`:'Esta semana no has registrado cómo te sientes.'}${bads?` Has salvado <b>${bads}</b> ${bads===1?'día malo':'días malos'} con el modo mínimo.`:''}</p>${ins.length?`<ul class="ins">${ins.map(x=>`<li>${x.t}</li>`).join('')}</ul>`:''}</div>
+  <div class="card"><p>${tf?`Emoción que más se ha repetido: <b style="color:${tf.c}">${tf.n.toLowerCase()}</b> (${top[1]} ${top[1]===1?'vez':'veces'}).`:'Sin registros de ánimo.'}${bads?` Has salvado <b>${bads}</b> ${bads===1?'día malo':'días malos'} con el modo mínimo.`:''}</p>${ins.length?`<ul class="ins">${ins.map(x=>`<li>${x.t}</li>`).join('')}</ul>`:''}</div>
   ${last&&last.focus?`<p class="sm mut" style="margin-top:14px">La semana pasada te propusiste: <b style="color:var(--ink)">${esc(last.focus)}</b></p>`:''}
   <label class="fld">¿Qué ha funcionado?<textarea id="rv1" rows="2" placeholder="Aunque sea una cosa pequeña"></textarea></label>
   <label class="fld">¿Qué ha costado y por qué?<textarea id="rv2" rows="2" placeholder="Sin juzgarte: ¿era demasiado?, ¿mal momento?"></textarea></label>
-  <label class="fld">Un solo foco para la próxima semana<input id="rv3" placeholder="Ej.: no saltarme el gimnasio del lunes"></label>
+  <label class="fld">Foco de la semana<input id="rv3" placeholder="Ej.: no saltarme el gimnasio del lunes"></label>
   <button class="pri" style="width:100%;margin-top:16px" id="rvSave">Guardar revisión</button><button style="width:100%;margin-top:8px" data-done>Cerrar</button>`);
   $('#rvSave').onclick=()=>{S.reviews.unshift({ts:Date.now(),date:back(0),worked:$('#rv1').value.trim(),hard:$('#rv2').value.trim(),focus:$('#rv3').value.trim()});lset();burst($('#rvSave'),'#ffc93c');closeSheet()}}
 
@@ -1078,7 +1082,7 @@ function recTick(){const s=Math.floor((Date.now()-recStart)/1000);$('#recT').tex
 async function renderRec(){const b=$('#recBtn');if(!b)return;if(!rec){b.classList.remove('on');b.setAttribute('aria-label','Grabar');$('#recT').textContent='Grabar una idea'}
   try{recs=await IDB.all()}catch(e){recs=[]}
   $('#recList').innerHTML=recs.length?recs.map(r=>{if(!urls[r.id])urls[r.id]=URL.createObjectURL(r.blob);const f=FAM.find(x=>x.k===r.tag),ext=(r.blob.type||'').includes('webm')?'webm':'m4a';
-    return `<li class="rec" data-rid="${esc(r.id)}"><div class="rtop">${f?`<i style="background:${f.c}" title="${f.n}"></i>`:''}<input value="${esc(r.name)}" data-rn aria-label="Nombre de la grabación"><span class="sm mut">${Math.floor(r.dur/60)}:${pad(r.dur%60)}</span></div><audio controls preload="metadata" src="${urls[r.id]}"></audio><div class="row"><a class="mini2" href="${urls[r.id]}" download="${esc(r.name.replace(/[^\w\sáéíóúñ-]/gi,''))}.${ext}">Descargar</a><button class="mini2" data-rdel>Borrar</button></div></li>`}).join(''):'<li class="mut sm">Aún no hay ideas grabadas. Tararea, toca o di lo que se te pase por la cabeza: 10 segundos valen.</li>'}
+    return `<li class="rec" data-rid="${esc(r.id)}"><div class="rtop">${f?`<i style="background:${f.c}" title="${f.n}"></i>`:''}<input value="${esc(r.name)}" data-rn aria-label="Nombre de la grabación"><span class="sm mut">${Math.floor(r.dur/60)}:${pad(r.dur%60)}</span></div><audio controls preload="metadata" src="${urls[r.id]}"></audio><div class="row"><a class="mini2" href="${urls[r.id]}" download="${esc(r.name.replace(/[^\w\sáéíóúñ-]/gi,''))}.${ext}">Descargar</a><button class="mini2" data-rdel>Borrar</button></div></li>`}).join(''):'<li class="mut sm">Sin grabaciones</li>'}
 $('#recBtn').onclick=()=>{const m=S.moods[0];startRec(m&&m.date===back(0)?m.fam:'')};
 let rnT=null;$('#recList').addEventListener('input',e=>{if(!('rn' in e.target.dataset))return;const id=e.target.closest('[data-rid]').dataset.rid,r=recs.find(x=>x.id===id);if(!r)return;r.name=e.target.value;clearTimeout(rnT);rnT=setTimeout(()=>IDB.put(r),500)});
 $('#recList').addEventListener('click',e=>{const b=e.target.closest('[data-rdel]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro?';return}const id=b.closest('[data-rid]').dataset.rid;IDB.del(id).then(()=>{if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id]}renderRec()})});
@@ -1108,7 +1112,7 @@ $('#bpmD').onclick=()=>setBpm(MT.bpm-1);$('#bpmU').onclick=()=>setBpm(MT.bpm+1);
 $('#mtBeats').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;MT.beats=+b.dataset.b;MT.beat=0;renderMt()};
 $('#mtGo').onclick=mtToggle;let taps=[];$('#mtTap').onclick=()=>{const n=Date.now();taps=taps.filter(t=>n-t<2500);taps.push(n);if(taps.length>=3)setBpm(60000/((taps[taps.length-1]-taps[0])/(taps.length-1)))};
 function renderPiano(){const el=$('#pMin');if(!el)return;ensure();const s=S.piano.log[back(0)]||0;el.textContent=s?`Hoy: ${Math.round(s/60)} min de práctica`:'';
-  $('#pcList').innerHTML=S.piano.pieces.length?S.piano.pieces.map((p,i)=>`<li><span><b>${esc(p.n)}</b><br><span class="sm mut">${p.bpm} bpm</span></span><button class="mini2" data-pu="${i}">Usar</button><button class="mini2" data-pq="${i}">+4</button><button class="x" data-pd="${i}" aria-label="Quitar">${XI}</button></li>`).join(''):'<li class="mut sm">Apunta piezas o ejercicios con el tempo al que te salen limpios. Cuando suene bien, sube 4 bpm.</li>'}
+  $('#pcList').innerHTML=S.piano.pieces.length?S.piano.pieces.map((p,i)=>`<li><span><b>${esc(p.n)}</b><br><span class="sm mut">${p.bpm} bpm</span></span><button class="mini2" data-pu="${i}">Usar</button><button class="mini2" data-pq="${i}">+4</button><button class="x" data-pd="${i}" aria-label="Quitar">${XI}</button></li>`).join(''):'<li class="mut sm">Sin piezas</li>'}
 $('#pcForm').onsubmit=e=>{e.preventDefault();const n=$('#pcN').value.trim();if(!n)return;S.piano.pieces.push({n,bpm:Math.max(40,Math.min(208,+$('#pcB').value||MT.bpm))});$('#pcN').value='';$('#pcB').value='';lset();renderPiano()};
 $('#pcList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.pu!=null)setBpm(S.piano.pieces[+d.pu].bpm);else if(d.pq!=null){const p=S.piano.pieces[+d.pq];p.bpm=Math.min(208,p.bpm+4);setBpm(p.bpm);lset();renderPiano()}else if(d.pd!=null){S.piano.pieces.splice(+d.pd,1);lset();renderPiano()}};
 
@@ -1149,13 +1153,13 @@ async function syncNow(){if(!SY.token||!SY.gist||syncing)return;syncing=true;
     else if(dirty||!r)await push();else{SY.last=Date.now();saveSY()}showSync()}
   catch(e){syncTxt(e.message==='401'?'Sincronización: token caducado':'Sin conexión · guardado en el móvil')}
   syncing=false}
-function showSync(){syncTxt(SY.token&&SY.gist?'Sincronizado'+(SY.last?' · '+new Date(SY.last).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):''):'Guardado en este móvil')}
+function showSync(){const yn=$('#yNube');if(yn)yn.textContent=SY.token&&SY.gist?'Activa ✓':'Solo en este móvil';syncTxt(SY.token&&SY.gist?'Sincronizado'+(SY.last?' · '+new Date(SY.last).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):''):'Guardado en este móvil')}
 function renderSyncBox(){const b=$('#syncBox');if(!b)return;
-  if(SY.token&&SY.gist){b.innerHTML=`<div class="card" style="margin-top:16px"><h3>Sincronización activa</h3><p class="sm mut" style="margin-top:4px">Tus datos se guardan en un gist privado de tu GitHub.${SY.last?' Última vez: '+new Date(SY.last).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':''}</p><div class="row" style="margin-top:10px"><button class="pri" id="syNow">Sincronizar ahora</button><button id="syOff">Desconectar</button></div><p class="sm" id="syMsg" style="margin-top:8px"></p></div>`;
+  if(SY.token&&SY.gist){b.innerHTML=`<div class="card" style="margin-top:16px"><h3>Nube activa ✓</h3><p class="sm mut" style="margin-top:4px">GitHub${SY.last?' · última: '+new Date(SY.last).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':''}</p><div class="row" style="margin-top:10px"><button class="pri" id="syNow">Sincronizar ahora</button><button id="syOff">Desconectar</button></div><p class="sm" id="syMsg" style="margin-top:8px"></p></div>`;
     $('#syNow').onclick=async()=>{$('#syMsg').textContent='Sincronizando…';await syncNow();$('#syMsg').textContent='Hecho.'};$('#syOff').onclick=()=>{SY={};saveSY();showSync();renderSyncBox()}}
-  else{b.innerHTML=`<div class="card" style="margin-top:16px"><h3>Sincronizar entre dispositivos</h3><p class="sm mut" style="margin-top:4px">Guarda tus datos en tu GitHub (un gist privado) y tenlos en el móvil y el ordenador, sin perder nada si cambias de móvil. Una vez en cada dispositivo:</p>
-    <ol class="sm steps2"><li>En GitHub: <b>Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token (classic)</b>.</li><li>Marca solo el permiso <b>gist</b>. En caducidad, <b>No expiration</b>.</li><li>Copia el token y pégalo aquí. En el segundo dispositivo, pega el mismo.</li></ol>
-    <div class="in" style="margin-top:10px"><input id="syTok" placeholder="ghp_…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Token de GitHub"><button class="pri" id="syGo">Conectar</button></div><p class="sm" id="syMsg" style="margin-top:8px;font-weight:700"></p><p class="sm mut">Las grabaciones de audio no se sincronizan: se quedan en cada dispositivo.</p></div>`;
+  else{b.innerHTML=`<div class="card" style="margin-top:16px"><h3>Guardar en la nube</h3><p class="sm mut" style="margin-top:4px">Gratis · en tu GitHub · móvil y ordenador</p>
+    <ol class="sm steps2"><li><a href="https://github.com/settings/tokens/new?scopes=gist&description=Chispa" target="_blank" rel="noopener"><b>Crear token en GitHub</b></a></li><li>Caducidad: <b>No expiration</b> → <b>Generate token</b></li><li>Copiar y pegar aquí</li></ol>
+    <div class="in" style="margin-top:10px"><input id="syTok" placeholder="ghp_…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Token de GitHub"><button class="pri" id="syGo">Conectar</button></div><p class="sm" id="syMsg" style="margin-top:8px;font-weight:700"></p><p class="sm mut">Audios: solo en este móvil</p></div>`;
     $('#syGo').onclick=()=>linkSync($('#syTok').value.trim())}}
 async function linkSync(tok){const m=$('#syMsg');if(!tok){m.textContent='Pega el token primero.';return}m.textContent='Conectando…';SY={token:tok};
   try{const list=await gh('/gists?per_page=100'),g=list.find(x=>x.description===GD);
@@ -1174,11 +1178,11 @@ function borrow(el,into){if(!el||!into)return;stash.push({el,p:el.parentNode,n:e
 function unborrow(){while(stash.length){const s=stash.pop();s.p.insertBefore(s.el,s.n);s.el.hidden=s.h}closers.forEach(f=>{try{f()}catch(e){}});closers=[]}
 function restructure(){const main=$('main'),take=(sel)=>{const el=$(sel);return el};
   const vc=document.createElement('section');vc.id='v-crear';vc.hidden=true;
-  vc.innerHTML=`<h2 class="pt">Crear</h2><p class="mut sm" style="margin-top:4px">Sentir, escribir e inventar. Sin presión.</p><div class="seg2" id="cseg"><button data-c="sentir" class="on">Sentir</button><button data-c="escribir">Escribir</button><button data-c="chispa">Chispa</button></div><div id="c-sentir"></div><div id="c-escribir"></div><div id="c-chispa"></div>`;
+  vc.innerHTML=`<h2 class="pt">Crear</h2><p class="mut sm" style="margin-top:4px"></p><div class="seg2" id="cseg"><button data-c="sentir" class="on">Sentir</button><button data-c="escribir">Escribir</button><button data-c="chispa">Chispa</button></div><div id="c-sentir"></div><div id="c-escribir"></div><div id="c-chispa"></div>`;
   main.appendChild(vc);
   const vy=document.createElement('section');vy.id='v-yo';vy.hidden=true;
-  vy.innerHTML=`<h2 class="pt">Tú</h2><p class="mut sm" style="margin-top:4px">Tu progreso, tus cosas y tus ajustes.</p>
-   <div class="yog"><button id="yWork"><b>Mi trabajo</b><span>Turnos de la semana</span></button><button id="yWeek"><b>Mi semana</b><span>Revisión y progreso</span></button><button id="yHab"><b>Mis hábitos</b><span>Horas, días y aparcados</span></button><button id="yBk"><b>Copia y sincronización</b><span>Tus datos a salvo</span></button><button id="yBad"><b>Día malo</b><span id="yBadS">Hoy solo una cosa</span></button></div>
+  vy.innerHTML=`<h2 class="pt">Tú</h2><p class="mut sm" style="margin-top:4px"></p>
+   <div class="yog"><button id="yWork"><b>Mi trabajo</b><span>Turnos</span></button><button id="yWeek"><b>Mi semana</b><span>Revisión</span></button><button id="yHab"><b>Mis hábitos</b><span>Horas · días</span></button><button id="yBk"><b>Nube y copia</b><span id="yNube">—</span></button><button id="yBad"><b>Día malo</b><span id="yBadS">Modo mínimo</span></button></div>
    <h3 class="yh">Herramientas</h3><div class="tools"><button data-raw="foco">${sv('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>')}Temporizador</button><button data-raw="piano">${sv(ICONS.piano)}Metrónomo</button><button data-raw="fr">${sv(ICONS.lang)}Francés</button><button data-raw="med">${sv(ICONS.lotus)}Meditar</button><button data-raw="rec">${sv(ICONS.music)}Grabadora</button></div>
    <div id="y-ins"></div><h3 class="yh">Lectura</h3><div id="y-leer"></div><div id="y-ideas"></div>`;
   main.appendChild(vy);
@@ -1198,23 +1202,23 @@ function restructure(){const main=$('main'),take=(sel)=>{const el=$(sel);return 
   $('#yWeek').onclick=openWeek;$('#yBad').onclick=()=>{const k=back(0);S.meta.bad=S.meta.bad||{};if(S.meta.bad[k])delete S.meta.bad[k];else S.meta.bad[k]=1;saveMeta();renderHoy();yBad();location.hash='#hoy'};$('#yWork').onclick=openWork;$('#yHab').onclick=openHabits;$('#yBk').onclick=openBk;
   vy.querySelector('.tools').onclick=e=>{const b=e.target.closest('[data-raw]');if(!b)return;if(b.dataset.raw==='foco'){location.hash='#foco';return}openRaw(b.dataset.raw)};
   renderCrear()}
-function yBad(){const b=$('#yBad');if(!b)return;const on=!!(S.meta.bad&&S.meta.bad[back(0)]);b.classList.toggle('on',on);$('#yBadS').textContent=on?'Activado hoy · toca para quitar':'Hoy solo una cosa'}
+function yBad(){const b=$('#yBad');if(!b)return;const on=!!(S.meta.bad&&S.meta.bad[back(0)]);b.classList.toggle('on',on);$('#yBadS').textContent=on?'Activado':'Modo mínimo'}
 function renderCrear(){[...$('#cseg').children].forEach(x=>x.classList.toggle('on',x.dataset.c===csub));['sentir','escribir','chispa'].forEach(k=>{$('#c-'+k).hidden=k!==csub})}
 function goCrear(sub){csub=sub;renderCrear();if(location.hash!=='#crear')location.hash='#crear';else window.scrollTo(0,0)}
 
 /* ---- herramienta de cada hábito ---- */
 function toolType(h){const ic=icOf(h),n=(h.name||'').toLowerCase();if(ic==='gym'||/gimnas|gym/.test(n))return 'gym';if(ic==='piano'||/piano/.test(n))return 'piano';if(/fran/.test(n)||(ic==='lang'&&!/ingl|alem|ital/.test(n)))return 'fr';if(ic==='lotus'||/medit|respir/.test(n))return 'med';if(ic==='book'||/le[ec]r|lectura|libro/.test(n))return 'leer';if(ic==='music'||/músic|music|cant|produc/.test(n))return 'rec';return 'gen'}
 function toolHead(h){const done=isDone(h,sel),pl=planOf(h,sel);return `<div style="--c:${colOf(h)}"><div class="shd"><span class="ic">${sv(ICONS[icOf(h)])}</span><div><h2>${esc(h.name)}${pl?' · '+esc(pl):''}</h2><p class="mut sm">Mínimo: ${esc(h.min)}${effTime(h,sel)?' · aviso a las '+esc(effTime(h,sel)):''}</p></div></div>
-  <button class="bigdone${done?' on':''}" data-tdone="${esc(h.id)}">${done?'Hecho hoy':'Marcar como hecho'}</button><div id="toolSlot"></div><button class="ghost" data-tedit="${esc(h.id)}">Editar hora, días o mínimo</button><button style="width:100%;margin-top:8px" data-done>Cerrar</button></div>`}
+  <button class="bigdone${done?' on':''}" data-tdone="${esc(h.id)}">${done?'Hecho hoy':'Marcar como hecho'}</button><div id="toolSlot"></div><button class="ghost" data-tedit="${esc(h.id)}">Editar</button><button style="width:100%;margin-top:8px" data-done>Cerrar</button></div>`}
 function fillTool(type,slot,h){
   if(type==='piano'){borrow($('#pianoCard'),slot);renderMt();renderPiano()}
   else if(type==='fr'){borrow($('#l-fr'),slot);renderFr()}
   else if(type==='leer'){borrow($('#l-leer'),slot);renderLeer()}
   else if(type==='rec'){borrow($('#recCard'),slot);renderRec()}
   else if(type==='med'){slot.innerHTML=medHTML();$('#mdP').onclick=e=>{const b=e.target.closest('[data-md]');if(b)medStart(+b.dataset.md,h)};closers.push(()=>{if(MD)clearInterval(MD.t)})}
-  else{slot.innerHTML=`<div class="card" style="margin-top:14px"><p>¿Te cuesta arrancar? Empieza con 5 minutos y para cuando quieras.</p><button class="pri" id="tFocus" style="width:100%;margin-top:12px">Empezar 5 minutos</button></div>`;
+  else{slot.innerHTML=`<div class="card" style="margin-top:14px"><p>5 minutos y paras si quieres</p><button class="pri" id="tFocus" style="width:100%;margin-top:12px">Empezar 5 minutos</button></div>`;
     $('#tFocus').onclick=()=>{$('#task').value=h?h.name:'';try{localStorage.setItem('chispa.task',$('#task').value)}catch(e){}closeSheet();location.hash='#foco';$('#pres [data-m="5"]').click();$('#go').click()}}}
-function openTool(h){if(!h)return;const type=toolType(h);if(type==='gym'&&h.ext!=='hevy'){openGym(h,sel);return}if(type==='gym'){panel(toolHead(h));const pl=planOf(h,sel);$('#toolSlot').innerHTML=`<div class="hevy"><span class="k">Se registra en Hevy</span><b>${pl?'Hoy toca '+esc(pl):'Entreno de hoy'}</b><p>Haz tu rutina en Hevy y, al acabar, vuelve y márcalo aquí. Con eso cuenta tu racha.</p><a class="hvb" href="https://apps.apple.com/app/id1458862350" target="_blank" rel="noopener">Abrir Hevy</a></div>`;return}panel(toolHead(h));fillTool(type,$('#toolSlot'),h)}
+function openTool(h){if(!h)return;const type=toolType(h);if(type==='gym'&&h.ext!=='hevy'){openGym(h,sel);return}if(type==='gym'){panel(toolHead(h));const pl=planOf(h,sel);$('#toolSlot').innerHTML=`<div class="hevy"><span class="k">Se registra en Hevy</span><b>${pl?'Hoy toca '+esc(pl):'Entreno de hoy'}</b><p>Entrena en Hevy · márcalo aquí</p><a class="hvb" href="https://apps.apple.com/app/id1458862350" target="_blank" rel="noopener">Abrir Hevy</a></div>`;return}panel(toolHead(h));fillTool(type,$('#toolSlot'),h)}
 function openRaw(type){const h=S.habits.find(x=>x.kind!=='quit'&&toolType(x)===type);if(h){openTool(h);return}
   const T={piano:'Metrónomo',fr:'Francés',med:'Meditar',rec:'Grabadora'};panel(`<h2>${T[type]}</h2><div id="toolSlot"></div><button style="width:100%;margin-top:14px" data-done>Cerrar</button>`);fillTool(type,$('#toolSlot'),null)}
 $('#sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -1224,7 +1228,7 @@ $('#sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 
 /* ---- meditar ---- */
 let MD=null;
-function medHTML(){return `<div class="med"><div class="breath2" id="mdB"></div><p id="mdPh" class="mdph">¿Cuánto rato?</p><p id="mdT" class="mdt">Sigue el círculo: crece al tomar aire, se encoge al soltarlo.</p><div class="pills2" id="mdP"><button data-md="2">2 min</button><button data-md="5">5 min</button><button data-md="10">10 min</button></div></div>`}
+function medHTML(){return `<div class="med"><div class="breath2" id="mdB"></div><p id="mdPh" class="mdph">¿Cuánto rato?</p><p id="mdT" class="mdt">Respira con el círculo</p><div class="pills2" id="mdP"><button data-md="2">2 min</button><button data-md="5">5 min</button><button data-md="10">10 min</button></div></div>`}
 function medStart(min,h){ensureAC();if(MD)clearInterval(MD.t);const end=Date.now()+min*60000;let last=-1;$('#mdP').hidden=true;
   MD={t:setInterval(()=>{const el=$('#mdT');if(!el){clearInterval(MD.t);return}const left=Math.max(0,end-Date.now()),s=Math.ceil(left/1000);el.textContent=Math.floor(s/60)+':'+pad(s%60);
     const st=Math.floor((min*60000-left)/5000)%2;if(st!==last){last=st;$('#mdPh').textContent=st?'Suelta':'Toma aire';$('#mdB').style.transform=`scale(${st?.62:1})`}
@@ -1245,7 +1249,7 @@ function renderNow(){const box=$('#nowBox');if(!box)return;if(sel!==back(0)||!S.
 
 /* ---- mis hábitos ---- */
 function openHabits(){const L=S.habits.slice().sort((a,b)=>(b.on-a.on)||(a.time||'99:99').localeCompare(b.time||'99:99'));
-  panel(`<h2>Mis hábitos</h2><p class="mut sm" style="margin-top:4px">Toca uno para cambiar su hora de aviso, sus días o aparcarlo.</p><div class="hlist">${L.map(h=>`<button class="hrow2${h.on?'':' off'}" data-eh="${esc(h.id)}" style="--c:${colOf(h)}"><span class="ic">${sv(ICONS[icOf(h)])}</span><span><b>${esc(h.name)}</b><em>${h.kind==='quit'?'Dejar de hacerlo':(h.days&&h.days.length?DI.filter(x=>h.days.includes(x)).map(x=>DL[DI.indexOf(x)]).join(' · '):'Todos los días')}${h.time?' · '+esc(h.time):' · sin hora'}${h.on?'':' · aparcado'}</em></span>${sv('<path d="M9 6l6 6-6 6"/>')}</button>`).join('')}</div>
+  panel(`<h2>Mis hábitos</h2><p class="mut sm" style="margin-top:4px"></p><div class="hlist">${L.map(h=>`<button class="hrow2${h.on?'':' off'}" data-eh="${esc(h.id)}" style="--c:${colOf(h)}"><span class="ic">${sv(ICONS[icOf(h)])}</span><span><b>${esc(h.name)}</b><em>${h.kind==='quit'?'Dejar de hacerlo':(h.days&&h.days.length?DI.filter(x=>h.days.includes(x)).map(x=>DL[DI.indexOf(x)]).join(' · '):'Todos los días')}${h.time?' · '+esc(h.time):' · sin hora'}${h.on?'':' · aparcado'}</em></span>${sv('<path d="M9 6l6 6-6 6"/>')}</button>`).join('')}</div>
   <button class="pri" style="width:100%;margin-top:14px" data-newh>Nuevo hábito</button><button style="width:100%;margin-top:8px" data-done>Cerrar</button>`)}
 
 /* ===================== TRABAJO: turnos que mueven tus hábitos ===================== */
@@ -1267,13 +1271,13 @@ const WPROMPT='Te paso la foto de mi horario de trabajo. Léela y devuélveme SO
 let WK=0,WE=null;
 function openWork(){ensure();panel(workHTML());}
 function workHTML(){const mon=monday(WK),days=[...Array(7)].map((_,i)=>kd(mon,-i)),pats=patterns();
-  return `<h2>Mi trabajo</h2><p class="mut sm" style="margin-top:4px">Tus turnos mueven solos tus hábitos y tus tareas: nada cae mientras trabajas ni mientras vas o vuelves.</p><label class="fld">Trayecto de ida (y de vuelta), en minutos<input inputmode="numeric" id="wkCm" value="${commute()}"></label>
+  return `<h2>Mi trabajo</h2><p class="mut sm" style="margin-top:4px"></p><label class="fld">Trayecto (min, cada sentido)<input inputmode="numeric" id="wkCm" value="${commute()}"></label>
   <div class="seg2 two2" style="margin-top:14px"><button data-wk="0" class="${WK===0?'on':''}">Esta semana</button><button data-wk="1" class="${WK===1?'on':''}">La que viene</button></div>
   <div class="shifts">${days.map(k=>{const w=S.work.shifts[k],d=new Date(k+'T12:00'),lab=w?(w.off?'Libre':segTxt(w)):'Sin poner';
     return `<div class="shr${k===back(0)?' today':''}"><button class="shb" data-se="${k}"><span class="d"><b>${d.toLocaleDateString('es-ES',{weekday:'short'}).replace('.','')}</b>${d.getDate()}</span><span class="v ${w?(w.off?'off':'on'):''}">${esc(lab)}</span>${sv('<path d="M6 9l6 6 6-6"/>')}</button>
     ${WE===k?`<div class="sed"><div class="chips"><button data-sv="off">Libre</button>${pats.map(p=>`<button data-sv="${esc(p)}">${esc(p.replace(/-/g,'–').replace(/ /g,' y '))}</button>`).join('')}${w?'<button data-sv="clear">Quitar</button>':''}</div>
       <div class="tin"><input type="time" id="seS" value="${w&&w.segs?w.segs[0][0]:'10:00'}" aria-label="Entrada"><span>a</span><input type="time" id="seE" value="${w&&w.segs?w.segs[w.segs.length-1][1]:'18:00'}" aria-label="Salida"><button class="pri" data-sv="custom">Guardar</button></div></div>`:''}</div>`}).join('')}</div>
-  <div class="card" style="margin-top:16px"><h3>Desde una foto del horario</h3><ol class="sm steps2"><li>Pulsa <b>Copiar mensaje</b>.</li><li>Abre Claude, adjunta la foto de tu horario y pega el mensaje.</li><li>Copia lo que te responda y pégalo aquí.</li></ol>
+  <div class="card" style="margin-top:16px"><h3>Desde foto</h3><ol class="sm steps2"><li>Copiar mensaje</li><li>Pegarlo en Claude con la foto</li><li>Pegar su respuesta aquí</li></ol>
     <button class="mini2" id="wkCopy" style="margin-top:10px">Copiar mensaje para Claude</button><textarea id="wkPaste" rows="4" placeholder="CHISPA-TURNOS&#10;2026-12-14 10:00-18:00&#10;2026-12-15 libre" style="margin-top:10px;font-size:14px"></textarea>
     <button class="pri" id="wkImp" style="width:100%;margin-top:8px">Importar turnos</button><p class="sm" id="wkMsg" style="margin-top:8px;font-weight:700"></p></div>
   <button style="width:100%;margin-top:14px" data-done>Cerrar</button>`}
@@ -1356,7 +1360,7 @@ function taskLater(t){if(t.slot){const e=t.slot.m+t.est+15;t.after=e<DAYEND?{k:t
 function openTask(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;planTasks();
   panel(`<h2>${esc(t.title)}</h2><p class="mut sm" style="margin-top:6px">${esc(slotLab(t))} · unos ${t.est} min${t.due?' · '+esc(dueLab(t.due)):''}</p>
   <button class="pri" style="width:100%;margin-top:16px" data-tkdone="${esc(t.id)}">Hecho</button>
-  <button style="width:100%;margin-top:8px" data-tkfocus="${esc(t.id)}">Empezar ahora con el temporizador</button>
+  <button style="width:100%;margin-top:8px" data-tkfocus="${esc(t.id)}">Temporizador</button>
   <div class="row" style="margin-top:8px"><button style="flex:1" data-tklater="${esc(t.id)}">Más tarde</button><button style="flex:1" data-tkdel="${esc(t.id)}">Borrar</button></div>
   <label class="fld">Cuánto te llevará (min)<input inputmode="numeric" data-tkest="${esc(t.id)}" value="${t.est}"></label>
   <label class="fld">Fecha límite<input type="date" data-tkdue="${esc(t.id)}" value="${esc(t.due||'')}"></label>
@@ -1417,7 +1421,7 @@ function ideasOf(){ensure();return S.inbox.filter(x=>x.k==='idea'||x.k==='pens')
 function renderIdeas(){const box=$('#ideaList');if(!box)return;const L=ideasOf(),thisW=wkStart(Date.now()),wk=L.filter(x=>wkStart(x.ts)===thisW),groups={};
   L.forEach(x=>{const w=wkStart(x.ts);(groups[w]=groups[w]||[]).push(x)});
   const dw=new Date().getDay(),rev=(S.meta.ideaRev||{})[thisW];
-  $('#ideaRev').innerHTML=`<div class="irev${(dw===0||dw===6)&&wk.length&&!rev?' hl':''}"><div><b>Revisión de la semana</b><span>${wk.length?`${wk.length} idea${wk.length===1?'':'s'} esta semana. ${rev?'Ya revisadas.':dw===0||dw===6?'Toca revisarlas.':'El domingo las ordenamos.'}`:'Las ideas que sueltes se guardan aquí. El domingo las ordenamos y vemos cuáles merecen la pena.'}</span></div>${wk.length?`<button id="ideaCopy">${rev?'Volver a revisar':'Revisar con Claude'}</button>`:''}</div>`;
+  $('#ideaRev').innerHTML=`<div class="irev${(dw===0||dw===6)&&wk.length&&!rev?' hl':''}"><div><b>Revisión semanal</b><span>${wk.length?`${wk.length} idea${wk.length===1?'':'s'} · ${rev?'revisadas':dw===0||dw===6?'toca revisar':'domingo'}`:'Cada domingo'}</span></div>${wk.length?`<button id="ideaCopy">${rev?'Volver a revisar':'Revisar con Claude'}</button>`:''}</div>`;
   box.innerHTML=Object.keys(groups).sort().reverse().map(w=>{const end=kd(w,-6),r=(S.meta.ideaRev||{})[w];return `<div class="igrp"><div class="igh"><b>${w===thisW?'Esta semana':w===kd(thisW,7)?'La semana pasada':'Semana del '+fmt(w)}</b>${r?`<button class="mini2" data-irv="${w}">Ver revisión</button>`:''}</div>
     <ul class="ilst">${groups[w].map(x=>`<li data-i="${esc(x.id)}"><div class="itx"><p>${esc(x.t)}</p><span>${new Date(x.ts).toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})}${x.k==='pens'?' · desde Foco':''}</span></div>
       <div class="ist">${Object.entries(IST).map(([k,[n,c]])=>`<button data-is="${k}" class="${x.st===k?'on':''}" style="--sc:${c}">${n}</button>`).join('')}<button class="x" data-irm aria-label="Borrar">${XI}</button></div><div class="iact"><button data-idev="${esc(x.id)}">Desarrollar con Claude</button><button data-i2t="${esc(x.id)}">Pasar a tarea</button></div></li>`).join('')}</ul></div>`}).join('')||'';
@@ -1425,11 +1429,11 @@ function renderIdeas(){const box=$('#ideaList');if(!box)return;const L=ideasOf()
 function ideaPrompt(w){const L=ideasOf().filter(x=>wkStart(x.ts)===w);
   return `Estas son las ideas que he apuntado esta semana (del ${fmt(w)} al ${fmt(kd(w,-6))}). Son frases sueltas. Organízalas por temas, junta las que se repitan y, para cada una, dime en pocas líneas: qué es en realidad, si es viable para mí ahora (sí / explorar / aparcar), qué haría falta (tiempo, dinero, conocimientos), qué impacto tendría y un primer paso concreto de menos de 30 minutos. Termina con las 3 que más merecen la pena esta semana.\n\n${L.map(x=>'- '+x.t).join('\n')}`}
 function openIdeaRev(w){const r=(S.meta.ideaRev||{})[w]||'';
-  panel(`<h2>Revisión de ideas</h2><p class="mut sm" style="margin-top:4px">Semana del ${fmt(w)}. Claude las ordena por temas y te dice la viabilidad de cada una.</p>
-  <ol class="sm steps2"><li>Pulsa <b>Copiar para Claude</b>.</li><li>Pégalo en Claude y envíalo.</li><li>Copia la respuesta y pégala abajo para guardarla con tus ideas.</li></ol>
+  panel(`<h2>Revisión de ideas</h2><p class="mut sm" style="margin-top:4px">Semana del ${fmt(w)}</p>
+  <ol class="sm steps2"><li>Copiar</li><li>Pegar en Claude</li><li>Pegar su respuesta aquí</li></ol>
   <button class="pri" id="irCopy" style="width:100%;margin-top:12px">Copiar para Claude</button>
   <label class="fld">La revisión de Claude<textarea id="irTxt" rows="8" placeholder="Pega aquí la respuesta">${esc(r)}</textarea></label>
-  <p class="sm mut" style="margin-top:6px">Luego marca cada idea en la lista como Viable, Explorar o Aparcar.</p>
+  <p class="sm mut" style="margin-top:6px"></p>
   <button class="pri" id="irSave" style="width:100%;margin-top:12px">Guardar revisión</button><button style="width:100%;margin-top:8px" data-done>Cerrar</button>`);
   $('#irCopy').onclick=()=>{const t=ideaPrompt(w),b=$('#irCopy');const ok=()=>{b.textContent='Copiado. Pégalo en Claude';setTimeout(()=>b.textContent='Copiar para Claude',2500)};
     try{navigator.clipboard.writeText(t).then(ok,()=>{$('#irTxt').value=t;$('#irTxt').select()})}catch(e){$('#irTxt').value=t}};
@@ -1485,10 +1489,10 @@ $('#v-ideas').addEventListener('click',e=>{const d=e.target.closest('[data-tkd2]
 
 $('#focoBack').onclick=()=>{if(history.length>1)history.back();else location.hash='#hoy'};
 /* ---------- copia de seguridad ---------- */
-function openBk(){cur=null;$('#shBody').innerHTML=`<h2>Copia de seguridad</h2><p class="mut sm" style="margin-top:6px">Tus datos viven en este dispositivo. Descarga una copia de vez en cuando, o pásalos a otro móvil importándola allí.</p>
+function openBk(){cur=null;$('#shBody').innerHTML=`<h2>Nube y copia</h2><div id="syncBox"></div><h3 style="margin-top:20px">Copia manual</h3>
 <button class="pri" style="width:100%;margin-top:18px" id="bkOut">Descargar copia</button>
 <label class="fld">Restaurar desde una copia<input type="file" id="bkIn" accept="application/json,.json"></label><p class="sm mut" id="bkMsg" style="margin-top:10px"></p>
-<div id="syncBox"></div><button style="width:100%;margin-top:14px" data-done>Cerrar</button><p class="sm mut" style="text-align:center;margin-top:12px">Versión ${APPV}</p>`;
+<button style="width:100%;margin-top:14px" data-done>Cerrar</button><p class="sm mut" style="text-align:center;margin-top:12px">Versión ${APPV}</p>`;
   const sc=$('#scrim'),sh=$('#sheet');sc.hidden=false;sh.hidden=false;requestAnimationFrame(()=>{sc.classList.add('open');sh.classList.add('open')});
   renderSyncBox();$('#bkOut').onclick=()=>{const blob=new Blob([JSON.stringify({app:'chispa',v:2,at:new Date().toISOString(),...snapshot()},null,1)],{type:'application/json'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='chispa-copia-'+back(0)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);$('#bkMsg').textContent='Copia descargada.'};
