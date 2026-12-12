@@ -86,7 +86,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 #empty{text-align:center;padding:32px 22px;margin-top:16px}#empty p{margin:8px auto 18px;max-width:46ch}
 </style>
 <section id="v-hoy">
-  <form id="capF" class="cap"><input id="capIn" placeholder="¿Qué tienes que hacer? Ej.: llamar al banco antes del viernes" autocomplete="off" enterkeyhint="done" aria-label="Nueva tarea"><button type="button" id="capMic" aria-label="Dictar"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="pri" id="capGo" aria-label="Añadir"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></form>
+  <form id="capF" class="cap"><input id="capIn" placeholder="Suelta lo que sea: tarea, idea, compra…" autocomplete="off" enterkeyhint="done" aria-label="Nueva tarea"><button type="button" id="capMic" aria-label="Dictar"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="pri" id="capGo" aria-label="Añadir"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></form>
   <p class="sm capm" id="capMsg"></p>
   <div class="week" id="week"></div>
   <div class="hero" id="hero"><div class="sky" id="sky" aria-hidden="true"></div><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="12"/><circle id="ringFg" cx="60" cy="60" r="52" fill="none" stroke="#ffc93c" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><div><b id="ringN">–</b><small id="ringS">hechos</small></div></div>
@@ -125,8 +125,12 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 .ghost{width:100%;margin-top:8px;background:transparent;border:2px dashed var(--line)}
 </style>
 <section id="v-ideas" hidden>
-  <h2 class="pt">Ideas</h2><p class="mut sm" style="margin-top:4px">Frases sueltas, sin ordenar. Al acabar la semana las revisamos y vemos cuáles merecen la pena.</p>
-  <form id="ideaF" class="cap ideacap"><textarea id="ideaIn" rows="1" placeholder="Apunta una idea…" aria-label="Nueva idea" enterkeyhint="send"></textarea><button class="pri" id="ideaGo" aria-label="Guardar idea"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></form>
+  <h2 class="pt">Ideas</h2><p class="mut sm" style="margin-top:4px">Todo lo que tengas en la cabeza: algo que hacer, una idea, algo que comprar. Frases sueltas. Yo lo ordeno.</p>
+  <form id="ideaF" class="cap ideacap"><textarea id="ideaIn" rows="1" placeholder="Lo que sea: una tarea, una idea, una compra…" aria-label="Apuntar" enterkeyhint="send"></textarea><button class="pri" id="ideaGo" aria-label="Guardar"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></form>
+  <div id="ideaFb"></div>
+  <div id="ideaTasks"></div>
+  <div id="ideaBuy"></div>
+  <h3 class="yh">Tus ideas</h3>
   <div id="ideaRev"></div>
   <div id="ideaList"></div>
 </section>
@@ -457,6 +461,17 @@ h2.pt{margin-top:8px}
 .revtx{white-space:pre-wrap;background:var(--card);border-radius:18px;padding:16px;margin-top:12px;line-height:1.55;font-weight:600;font-size:15px}
 </style>
 <style>
+.fb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:var(--card);border-radius:18px;padding:10px 12px;margin-top:8px;box-shadow:var(--sh);border:1px solid var(--line)}
+.fbt{font-size:11px;font-weight:900;color:#fff;background:var(--tc);border-radius:99px;padding:3px 9px;flex:none}
+.fbx{flex:1;display:grid;min-width:150px}.fbx b{font-weight:800;line-height:1.25}.fbx span{font-size:13px;color:var(--mut);font-weight:600}
+.fbs{display:flex;gap:6px;flex-wrap:wrap}.fbs button{min-height:32px;padding:0 10px;font-size:12px;border-radius:99px;background:var(--soft)}
+#capMsg{margin:4px 0 0}#capMsg .fb:first-child{margin-top:6px}
+.cz{margin-top:14px;padding:16px}.czh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.czl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.czl li{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:16px;padding:6px 8px;min-height:50px}
+.czl .bt{flex:1;font-weight:700}.czl li.got .bt{text-decoration:line-through;color:var(--mut)}.tck.on{background:#22a868;border-color:#22a868}.tck.on svg{opacity:1;stroke:#fff}
+.iact{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.iact button{min-height:32px;padding:0 10px;font-size:12px;border-radius:12px;background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+</style>
+<style>
 /* ===== capa de pulido ===== */
 body{background:radial-gradient(900px 420px at -10% -8%,color-mix(in srgb,#ff6b4a 13%,transparent),transparent 70%),radial-gradient(800px 380px at 110% -5%,color-mix(in srgb,#ffc93c 15%,transparent),transparent 70%),var(--bg);background-attachment:fixed}
 :root{--sh:0 1px 2px rgba(40,30,20,.04),0 12px 30px -18px rgba(60,40,20,.28)}
@@ -547,7 +562,7 @@ const DOTS=sv('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="1
 
 const S={habits:[],inbox:[],meta:{reasons:[]},moods:[],writes:[],books:[],toread:[],gym:{tpl:{},sessions:[]},cards:[],piano:{pieces:[],log:{}},reviews:[],updated:0,ready:false};
 let db=null,uid=null,remote=false,sample=null,sel=back(0);
-const LK='chispa.v1',APPV='21',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks'];
+const LK='chispa.v1',APPV='22',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks'];
 function writeLocal(){const o={updated:S.updated||0};K.forEach(k=>o[k]=S[k]);try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
 function lset(){S.updated=Date.now();writeLocal();syncSoon()}
 function lget(){try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}}
@@ -1354,13 +1369,13 @@ $('#sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('#sheet').addEventListener('change',e=>{const d=e.target.dataset;if(d.tkest){const t=S.tasks.find(x=>x.id===d.tkest);if(t){t.est=Math.max(5,Math.min(480,+e.target.value||30));lset();renderHoy()}}else if(d.tkdue!=null&&d.tkdue){const t=S.tasks.find(x=>x.id===d.tkdue);if(t){t.due=e.target.value||null;lset();renderHoy()}}});
 $('#taskBox').addEventListener('click',e=>{const li=e.target.closest('[data-tid]');if(!li)return;const t=S.tasks.find(x=>x.id===li.dataset.tid);if(!t)return;
   if(e.target.closest('[data-tdn]')){taskDone(t,e.target.closest('[data-tdn]'))}});
-$('#capF').onsubmit=e=>{e.preventDefault();const v=$('#capIn').value.trim();if(!v)return;addTasks(v);$('#capIn').value='';$('#capIn').blur()};
+$('#capF').onsubmit=e=>{e.preventDefault();const v=$('#capIn').value.trim();if(!v)return;capture(v);$('#capIn').value='';$('#capIn').blur()};
 let SR=null,srOn=false,srT=null,srIdle=null,srGot='',srBroken=false,srHeard=false;
 const IOSAPP=(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches);
 function kbDictate(why){const i=$('#capIn'),m=$('#capMsg');i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}m.innerHTML=(why?why+' ':'')+'Pulsa el <b>micrófono 🎤 del teclado</b>, habla y luego <b>+</b>.';$('#capF').classList.add('hint');setTimeout(()=>$('#capF').classList.remove('hint'),2500)}
 function srReset(){srOn=false;clearTimeout(srT);clearTimeout(srIdle);$('#capMic').classList.remove('on');$('#capMic').setAttribute('aria-label','Dictar')}
 function srFinish(failed){const txt=srGot.trim();srReset();try{SR&&SR.stop()}catch(e){}srGot='';
-  if(txt){addTasks(txt);$('#capIn').value=''}else if(failed){srBroken=true;kbDictate('El micro de la app no responde ahora.')}else $('#capMsg').textContent=''}
+  if(txt){capture(txt);$('#capIn').value=''}else if(failed){srBroken=true;kbDictate('El micro de la app no responde ahora.')}else $('#capMsg').textContent=''}
 function srInit(){const Rc=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Rc)return null;const r=new Rc();r.lang='es-ES';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
   r.onresult=ev=>{if(!srOn)return;srHeard=true;let s='',fin=false;for(const x of ev.results){s+=x[0].transcript;if(x.isFinal)fin=true}srGot=s;$('#capIn').value=s;clearTimeout(srIdle);srIdle=setTimeout(()=>srFinish(false),fin?500:2500)};
   r.onend=()=>{if(srOn)srFinish(!srGot.trim()&&!srHeard)};
@@ -1402,11 +1417,11 @@ function ideasOf(){ensure();return S.inbox.filter(x=>x.k==='idea'||x.k==='pens')
 function renderIdeas(){const box=$('#ideaList');if(!box)return;const L=ideasOf(),thisW=wkStart(Date.now()),wk=L.filter(x=>wkStart(x.ts)===thisW),groups={};
   L.forEach(x=>{const w=wkStart(x.ts);(groups[w]=groups[w]||[]).push(x)});
   const dw=new Date().getDay(),rev=(S.meta.ideaRev||{})[thisW];
-  $('#ideaRev').innerHTML=`<div class="irev${(dw===0||dw===6)&&wk.length&&!rev?' hl':''}"><div><b>Revisión de la semana</b><span>${wk.length?`${wk.length} idea${wk.length===1?'':'s'} esta semana. ${rev?'Ya revisadas.':dw===0||dw===6?'Toca revisarlas.':'El domingo las ordenamos.'}`:'Cuando apuntes ideas, el domingo las ordenamos y vemos cuáles merecen la pena.'}</span></div>${wk.length?`<button id="ideaCopy">${rev?'Volver a revisar':'Revisar con Claude'}</button>`:''}</div>`;
+  $('#ideaRev').innerHTML=`<div class="irev${(dw===0||dw===6)&&wk.length&&!rev?' hl':''}"><div><b>Revisión de la semana</b><span>${wk.length?`${wk.length} idea${wk.length===1?'':'s'} esta semana. ${rev?'Ya revisadas.':dw===0||dw===6?'Toca revisarlas.':'El domingo las ordenamos.'}`:'Las ideas que sueltes se guardan aquí. El domingo las ordenamos y vemos cuáles merecen la pena.'}</span></div>${wk.length?`<button id="ideaCopy">${rev?'Volver a revisar':'Revisar con Claude'}</button>`:''}</div>`;
   box.innerHTML=Object.keys(groups).sort().reverse().map(w=>{const end=kd(w,-6),r=(S.meta.ideaRev||{})[w];return `<div class="igrp"><div class="igh"><b>${w===thisW?'Esta semana':w===kd(thisW,7)?'La semana pasada':'Semana del '+fmt(w)}</b>${r?`<button class="mini2" data-irv="${w}">Ver revisión</button>`:''}</div>
     <ul class="ilst">${groups[w].map(x=>`<li data-i="${esc(x.id)}"><div class="itx"><p>${esc(x.t)}</p><span>${new Date(x.ts).toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})}${x.k==='pens'?' · desde Foco':''}</span></div>
-      <div class="ist">${Object.entries(IST).map(([k,[n,c]])=>`<button data-is="${k}" class="${x.st===k?'on':''}" style="--sc:${c}">${n}</button>`).join('')}<button class="x" data-irm aria-label="Borrar">${XI}</button></div></li>`).join('')}</ul></div>`}).join('')||'<p class="mut" style="padding:6px 2px">Aún no hay ideas. Escribe cualquier cosa: una frase suelta vale.</p>';
-  const c=$('#ideaCopy');if(c)c.onclick=()=>openIdeaRev(thisW)}
+      <div class="ist">${Object.entries(IST).map(([k,[n,c]])=>`<button data-is="${k}" class="${x.st===k?'on':''}" style="--sc:${c}">${n}</button>`).join('')}<button class="x" data-irm aria-label="Borrar">${XI}</button></div><div class="iact"><button data-idev="${esc(x.id)}">Desarrollar con Claude</button><button data-i2t="${esc(x.id)}">Pasar a tarea</button></div></li>`).join('')}</ul></div>`}).join('')||'';
+  const c=$('#ideaCopy');if(c)c.onclick=()=>openIdeaRev(thisW);renderCatal()}
 function ideaPrompt(w){const L=ideasOf().filter(x=>wkStart(x.ts)===w);
   return `Estas son las ideas que he apuntado esta semana (del ${fmt(w)} al ${fmt(kd(w,-6))}). Son frases sueltas. Organízalas por temas, junta las que se repitan y, para cada una, dime en pocas líneas: qué es en realidad, si es viable para mí ahora (sí / explorar / aparcar), qué haría falta (tiempo, dinero, conocimientos), qué impacto tendría y un primer paso concreto de menos de 30 minutos. Termina con las 3 que más merecen la pena esta semana.\n\n${L.map(x=>'- '+x.t).join('\n')}`}
 function openIdeaRev(w){const r=(S.meta.ideaRev||{})[w]||'';
@@ -1421,12 +1436,52 @@ function openIdeaRev(w){const r=(S.meta.ideaRev||{})[w]||'';
   $('#irSave').onclick=()=>{S.meta.ideaRev=S.meta.ideaRev||{};const v=$('#irTxt').value.trim();if(v&&!v.startsWith('Estas son las ideas'))S.meta.ideaRev[w]=v;saveMeta();closeSheet();renderIdeas()}}
 function viewRev(w){const r=(S.meta.ideaRev||{})[w]||'';panel(`<h2>Revisión de ideas</h2><p class="mut sm" style="margin-top:4px">Semana del ${fmt(w)}</p><div class="revtx">${esc(r)}</div><button style="width:100%;margin-top:12px" data-irw="${w}">Editar</button><button style="width:100%;margin-top:8px" data-done>Cerrar</button>`)}
 $('#sheet').addEventListener('click',e=>{const b=e.target.closest('[data-irw]');if(b){closeSheet();setTimeout(()=>openIdeaRev(b.dataset.irw),330)}});
-$('#ideaF').onsubmit=e=>{e.preventDefault();const v=$('#ideaIn').value.trim();if(!v)return;v.split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(t=>S.inbox.unshift({id:uidGen(),t,k:'idea',ts:Date.now()}));saveInbox();$('#ideaIn').value='';$('#ideaIn').style.height='';renderIdeas();burst($('#ideaGo'),'#ffc93c')};
+$('#ideaF').onsubmit=e=>{e.preventDefault();const v=$('#ideaIn').value.trim();if(!v)return;capture(v);$('#ideaIn').value='';$('#ideaIn').style.height='';renderIdeas();burst($('#ideaGo'),'#ffc93c')};
 $('#ideaIn').addEventListener('input',e=>{const t=e.target;t.style.height='auto';t.style.height=Math.min(200,t.scrollHeight)+'px'});
 $('#ideaIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#ideaF').requestSubmit()}});
 $('#ideaList').addEventListener('click',e=>{const li=e.target.closest('[data-i]'),rv=e.target.closest('[data-irv]');if(rv){viewRev(rv.dataset.irv);return}if(!li)return;const x=S.inbox.find(i=>i.id===li.dataset.i);if(!x)return;
   const st=e.target.closest('[data-is]');if(st){x.st=x.st===st.dataset.is?'':st.dataset.is;saveInbox();renderIdeas();return}
   if(e.target.closest('[data-irm]')){const b=e.target.closest('[data-irm]');if(!b.dataset.sure){b.dataset.sure=1;b.innerHTML='¿Borrar?';b.style.width='auto';b.style.padding='0 10px';return}S.inbox=S.inbox.filter(i=>i.id!==x.id);saveInbox();renderIdeas()}});
+
+/* ===================== CATALIZADOR: todo entra por aquí ===================== */
+const TYP={task:['Tarea','#2b3a67'],idea:['Idea','#ffb020'],buy:['Compra','#22a868']};
+function classify(txt){const t=txt.trim();
+  if(/^(idea\b|¿?y si\b|qu[eé] tal si\b|podr[ií]a\b|podr[ií]amos\b|estar[ií]a (bien|guay)\b|ser[ií]a (guay|buena idea)\b|me gustar[ií]a\b|proyecto\b|negocio\b|se me ocurre\b)/i.test(t))return 'idea';
+  const p=parseTask(t);
+  if(/^(comprar|compra|falta|faltan|se ha acabado|se acab[oó]|reponer|apuntar a la compra)\b/i.test(t)&&!p.due&&!p.time)return 'buy';
+  if(p.due||p.time)return 'task';
+  if(/^(tengo que|hay que|debo|necesito|no olvidar|no olvides|recordar|recu[eé]rdame|acu[eé]rdate|llamar|pagar|enviar|mandar|pedir|reservar|hacer|ir a|ir al|recoger|devolver|renovar|contestar|responder|escribir a|escribirle|mirar|revisar|arreglar|limpiar|estudiar|entregar|preparar|cancelar|apuntarme|buscar|comprar|sacar|lavar|ordenar|terminar|acabar|pedir cita|cita|imprimir|firmar|cambiar|llevar|tirar|subir|bajar|quedar con)\b/i.test(t))return 'task';
+  return 'idea'}
+function cleanBuy(t){return t.replace(/^(comprar|compra|falta|faltan|se ha acabado|se acab[oó]|reponer|apuntar a la compra)\s*(de\s+)?:?\s*/i,'').replace(/^./,c=>c.toUpperCase())}
+let lastCap=[];
+function capture(txt){const parts=splitTasks(txt);if(!parts.length)return;ensure();lastCap=[];
+  parts.forEach(p=>{const ty=classify(p);lastCap.push(makeAs(ty,p))});
+  saveInbox();lset();renderHoy();renderIdeas();showFb()}
+function makeAs(ty,raw){if(ty==='task'){const t=parseTask(raw);S.tasks.push(t);return {ty,id:t.id,raw}}
+  const it={id:uidGen(),t:ty==='buy'?cleanBuy(raw):raw.replace(/^idea:?\s*/i,'').replace(/^./,c=>c.toUpperCase()),k:ty==='buy'?'buy':'idea',ts:Date.now()};S.inbox.unshift(it);return {ty,id:it.id,raw}}
+function dropItem(c){if(c.ty==='task')S.tasks=S.tasks.filter(t=>t.id!==c.id);else S.inbox=S.inbox.filter(x=>x.id!==c.id)}
+function retype(i,ty){const c=lastCap[i];if(!c||c.ty===ty)return;dropItem(c);lastCap[i]=makeAs(ty,c.raw);saveInbox();lset();renderHoy();renderIdeas();showFb()}
+function fbHTML(){planTasks();return lastCap.map((c,i)=>{let title='',where='';
+  if(c.ty==='task'){const t=S.tasks.find(x=>x.id===c.id);if(!t)return '';title=t.title;where=slotLab(t)+(t.due&&!t.time?' · '+dueLab(t.due):'')+(t.late?' · no llega a tiempo':'')+(t.clash?' · coincide con tu turno':'')}
+  else{const x=S.inbox.find(y=>y.id===c.id);if(!x)return '';title=x.t;where=c.ty==='idea'?'Guardada para la revisión del domingo':'En la lista de la compra'}
+  return `<div class="fb"><span class="fbt" style="--tc:${TYP[c.ty][1]}">${TYP[c.ty][0]}</span><div class="fbx"><b>${esc(title)}</b><span>${esc(where)}</span></div><div class="fbs">${Object.keys(TYP).filter(k=>k!==c.ty).map(k=>`<button data-rt="${i}:${k}">Es ${TYP[k][0].toLowerCase()}</button>`).join('')}</div></div>`}).join('')}
+function showFb(){const h=fbHTML();[$('#capMsg'),$('#ideaFb')].forEach(el=>{if(el){el.innerHTML=h;clearTimeout(el._t);el._t=setTimeout(()=>{el.innerHTML='';lastCap=[]},20000)}})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;const [i,ty]=b.dataset.rt.split(':');retype(+i,ty)});
+
+/* secciones del catalizador */
+function renderCatal(){const tb=$('#ideaTasks'),bb=$('#ideaBuy');if(!tb||!S.ready)return;planTasks();
+  const open=S.tasks.filter(t=>!t.done&&t.slot).sort((a,b)=>(a.slot.k+m2t(a.slot.m)).localeCompare(b.slot.k+m2t(b.slot.m)));
+  tb.innerHTML=open.length?`<div class="card cz"><div class="czh"><h3>Para hacer</h3><a href="#hoy" class="mini2">Ver en Hoy</a></div><ul class="czl">${open.slice(0,4).map(t=>`<li><button class="tck" data-tkd2="${esc(t.id)}" aria-label="Hecho">${CHECK}</button><button class="tkb" data-task2="${esc(t.id)}"><b>${esc(t.title)}</b><span>${esc(slotLab(t))}${t.late?' · <em class="w">no llega a tiempo</em>':''}</span></button></li>`).join('')}</ul>${open.length>4?`<p class="sm mut" style="margin-top:6px">Y ${open.length-4} más en tu agenda.</p>`:''}</div>`:'';
+  const buys=S.inbox.filter(x=>x.k==='buy');
+  bb.innerHTML=buys.length?`<div class="card cz"><div class="czh"><h3>Lista de la compra</h3>${buys.some(x=>x.got)?'<button class="mini2" id="buyClr">Quitar lo comprado</button>':''}</div><ul class="czl">${buys.map(x=>`<li class="${x.got?'got':''}"><button class="tck${x.got?' on':''}" data-buy="${esc(x.id)}" aria-label="Comprado">${CHECK}</button><span class="bt">${esc(x.t)}</span></li>`).join('')}</ul></div>`:'';
+  const c=$('#buyClr');if(c)c.onclick=()=>{S.inbox=S.inbox.filter(x=>!(x.k==='buy'&&x.got));saveInbox();renderCatal()}}
+$('#v-ideas').addEventListener('click',e=>{const d=e.target.closest('[data-tkd2]'),o=e.target.closest('[data-task2]'),bu=e.target.closest('[data-buy]'),dv=e.target.closest('[data-idev]'),tt=e.target.closest('[data-i2t]');
+  if(d){const t=S.tasks.find(x=>x.id===d.dataset.tkd2);if(t){t.done=back(0);lset();burst(d,'#22a868');renderHoy();renderCatal()}}
+  else if(o)openTask(o.dataset.task2);
+  else if(bu){const x=S.inbox.find(y=>y.id===bu.dataset.buy);if(x){x.got=!x.got;saveInbox();renderCatal()}}
+  else if(dv){const x=S.inbox.find(y=>y.id===dv.dataset.idev);if(!x)return;const t=`Tengo esta idea: «${x.t}». Ayúdame a explotarla: qué es en realidad y qué versión pequeña podría probar, si es viable para mí ahora, qué necesitaría (tiempo, dinero, conocimientos), qué riesgos tiene y un plan de 3 pasos pequeños para empezar esta semana.`;
+    const ok=()=>{dv.textContent='Copiado: pégalo en Claude';setTimeout(()=>dv.textContent='Desarrollar con Claude',2500)};try{navigator.clipboard.writeText(t).then(ok,()=>{dv.textContent='No se pudo copiar'})}catch(err){dv.textContent='No se pudo copiar'}}
+  else if(tt){const x=S.inbox.find(y=>y.id===tt.dataset.i2t);if(!x)return;S.inbox=S.inbox.filter(y=>y.id!==x.id);const t=parseTask(x.t);S.tasks.push(t);saveInbox();lset();renderHoy();renderIdeas();lastCap=[{ty:'task',id:t.id,raw:x.t}];showFb()}});
 
 $('#focoBack').onclick=()=>{if(history.length>1)history.back();else location.hash='#hoy'};
 /* ---------- copia de seguridad ---------- */
