@@ -393,7 +393,7 @@ h2.pt{margin-top:8px}
 .mdph{font-size:26px;font-weight:900}.mdt{opacity:.75;font-weight:700;max-width:30ch}.med .pills2 button{background:rgba(255,255,255,.14);color:#fff}
 </style>
 <style>
-#workLine{margin-top:6px;min-height:0}.wl{display:inline-block;font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--ink);color:var(--bg)}.wl.off{background:#22a868;color:#fff}
+#workLine{margin-top:6px;min-height:0}.wl{display:inline-block;font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;background:var(--ink);color:var(--bg)}.wl.off{background:#22a868;color:#fff}.wl.none{background:var(--soft);color:var(--mut)}
 .two2{grid-template-columns:1fr 1fr}
 .shifts{display:grid;gap:8px;margin-top:14px}.shr{background:var(--card);border-radius:18px;overflow:hidden}.shr.today{outline:2px solid var(--acc)}
 .shb{width:100%;display:flex;align-items:center;gap:12px;background:transparent;padding:10px 14px;min-height:56px;text-align:left;border-radius:0}.shb .d{display:grid;width:44px;text-align:center;font-size:18px;font-weight:900;line-height:1.1}.shb .d b{font-size:11px;color:var(--mut);text-transform:uppercase}
@@ -575,7 +575,7 @@ const DOTS=sv('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="1
 
 const S={habits:[],inbox:[],meta:{reasons:[]},moods:[],writes:[],books:[],toread:[],gym:{tpl:{},sessions:[]},cards:[],piano:{pieces:[],log:{}},reviews:[],updated:0,ready:false};
 let db=null,uid=null,remote=false,sample=null,sel=back(0);
-const LK='chispa.v1',APPV='26',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks','push'];
+const LK='chispa.v1',APPV='27',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks','push'];
 function writeLocal(){const o={updated:S.updated||0};K.forEach(k=>o[k]=S[k]);try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
 function lset(){S.updated=Date.now();writeLocal();syncSoon()}
 function lget(){try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}}
@@ -1269,8 +1269,8 @@ function effTime(h,k){k=k||sel;const cm=commute();const sh=shiftOf(k),w=h.when||
   if(w==='before')return m2t(s-cm-60);if(w==='after')return m2t(e+cm+10);if(!h.time||w==='fixed')return h.time||'';
   const t=t2m(h.time);if(t>=s-cm-30&&t<e+cm+10)return m2t(e+cm+10);return h.time}
 const segTxt=w=>w.segs.map(([a,b])=>a+'–'+b).join(' y ');
-function workLine(){const el=$('#workLine');if(!el)return;const w=S.work&&S.work.shifts&&S.work.shifts[sel];const td=sel===back(0);
-  el.innerHTML=w?(w.off?`<span class="wl off">${td?'Hoy libras':'Ese día librabas'}</span>`:`<span class="wl">${td?'Hoy trabajas':'Trabajabas'} ${esc(segTxt(w))}</span>`):''}
+function workLine(){const el=$('#workLine');if(!el)return;const nk=kd(sel,-1),w=S.work&&S.work.shifts&&S.work.shifts[nk];const td=sel===back(0),dn=td?'Mañana':'Al día siguiente';
+  el.innerHTML=w?(w.off?`<span class="wl off">${dn} ${td?'libras':'librabas'}</span>`:`<span class="wl">${dn} ${td?'trabajas':'trabajabas'} ${esc(segTxt(w))}</span>`):(td?`<span class="wl none">Mañana: turno sin poner</span>`:'')}
 function monday(wk){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7)+7*wk);return ds(d)}
 function patterns(){const c={};Object.values(S.work.shifts).forEach(w=>{if(w&&w.segs&&w.segs.length){const k=w.segs.map(x=>x.join('-')).join(' ');c[k]=(c[k]||0)+1}});return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0])}
 function parseShifts(t){const out={};const re=/(\d{4}-\d{2}-\d{2})[^\n\d]*?(libre|descanso|vacaciones|off|(?:\d{1,2}[:.h]\d{2}\s*(?:-|–|a|hasta)\s*\d{1,2}[:.h]\d{2}[\s,;y\/+]*)+)/gi;let m;
