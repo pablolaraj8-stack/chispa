@@ -13,7 +13,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Chispa</title>
-<meta name="claude:search" content="Chispa es una app diaria de hábitos, foco y creatividad para mentes que se saturan. Tocas casillas de colores para marcar la versión mínima de cada hábito, ves la semana con anillos de progreso, usas un temporizador de foco con caja para aparcar pensamientos, registras emociones con burbujas de color que se convierten en ideas musicales y sacas retos creativos. Mezcla de tracker de hábitos, pomodoro y diario emocional, con estética suave y redondeada.">
+<meta name="claude:search" content="Chispa es un planning de salud personal: menú diario y semanal ajustado a tus datos de la báscula, lista de la compra, rutina de gimnasio del día y una vista de progreso con la evolución del peso y las actividades de Strava. App instalable en el móvil con tarjetas redondeadas y barra de navegación inferior.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -286,10 +286,11 @@ nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(sa
 nav a{display:grid;place-items:center;gap:1px;min-height:54px;border-radius:20px;color:var(--bg);opacity:.6;text-decoration:none;font-size:12px;font-weight:800;transition:background .2s,opacity .2s}
 nav a.on{opacity:1;background:rgba(127,127,127,.22)}nav a.on svg{color:#ffc93c}
 </style>
+<style>#capF,#capMsg,#taskBox,#parked,#limitHint{display:none!important}#v-yo .yh,#v-yo .tools,#y-ins,#y-leer,#y-ideas,#yWeek{display:none!important}</style>
 <nav id="nav">
   <a href="#hoy" data-t="hoy"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M14 16.5l2 2 3.5-4"/></svg>Hoy</a>
-  <a href="#ideas" data-t="ideas"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Ideas</a>
-  <a href="#crear" data-t="crear"><svg class="i" viewBox="0 0 24 24"><path d="M12 2l2.2 7.2L21 12l-6.8 2.6L12 22l-2.2-7.4L3 12l6.8-2.8z"/></svg>Crear</a>
+  <a href="#hoy" data-t="comida"><svg class="i" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg>Comida</a>
+  <a href="#salud" data-t="salud"><svg class="i" viewBox="0 0 24 24"><path d="M3 20h18M6 16l4-5 4 3 5-7"/></svg>Progreso</a>
   <a href="#yo" data-t="yo"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Tú</a>
 </nav>
 
@@ -589,7 +590,7 @@ const DOTS=sv('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="1
 
 const S={habits:[],inbox:[],meta:{reasons:[]},moods:[],writes:[],books:[],toread:[],gym:{tpl:{},sessions:[]},cards:[],piano:{pieces:[],log:{}},reviews:[],updated:0,ready:false};
 let db=null,uid=null,remote=false,sample=null,sel=back(0);
-const LK='chispa.v1',APPV='30',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks','push','food'];
+const LK='chispa.v1',APPV='31',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks','push','food','salud'];
 function writeLocal(){const o={updated:S.updated||0};K.forEach(k=>o[k]=S[k]);try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
 function lset(){S.updated=Date.now();writeLocal();syncSoon()}
 function lget(){try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}}
@@ -636,6 +637,7 @@ function migrate(){
     S.meta.mig1=1}
   if(!S.meta.mig2){const g=S.habits.find(h=>/gimnasio|gym/i.test(h.name||'')&&h.days&&h.days.length);if(g&&!(g.plan&&Object.keys(g.plan).length)){g.plan={1:'Push',2:'Pull',4:'Pierna',5:'Cuerpo completo'};saveH(g)}S.meta.mig2=1}
   if(!S.meta.mig3){const g=S.habits.find(h=>h.kind!=='quit'&&(h.icon==='gym'||/gimnas|gym/i.test(h.name||'')));if(g&&!g.ext){g.ext='hevy';saveH(g)}S.meta.mig3=1}
+  if(!S.meta.mig4){S.habits.forEach(h=>{if(h.on&&/franc|piano|escrib|leer|lectur|m[uú]sic|crea/i.test(h.name||'')){h.on=false;saveH(h)}});S.meta.mig4=1}
   saveMeta()}
 const isDone=(h,k)=>h.kind==='quit'?h.log[k]===0:!!h.log[k];
 const dow=k=>new Date(k+'T12:00').getDay();
@@ -1078,10 +1080,10 @@ function renderFoodCard(){const box=$('#foodBox');if(!box)return;if(!S.ready){bo
 document.addEventListener('click',e=>{const b=e.target.closest('[data-food]');if(b)openFood(b.dataset.food,b.dataset.k)});
 
 /* ---------- navegación ---------- */
-const TABS=['hoy','ideas','crear','yo','foco'],ALIAS={sentir:['crear','sentir'],chispa:['crear','chispa'],escribir:['crear','escribir'],letras:['yo',''],leer:['yo','']};
+const TABS=['hoy','ideas','crear','yo','foco','salud'],ALIAS={sentir:['crear','sentir'],chispa:['crear','chispa'],escribir:['crear','escribir'],letras:['yo',''],leer:['yo','']};
 function route(){let t=location.hash.slice(1);if(ALIAS[t]){if(ALIAS[t][1]){csub=ALIAS[t][1];renderCrear()}t=ALIAS[t][0]}if(!TABS.includes(t))t='hoy';TABS.forEach(x=>{$('#v-'+x).hidden=x!==t});document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));window.scrollTo(0,0)}
 addEventListener('hashchange',route);
-function renderAll(){ensure();renderIdeas();renderHoy();renderInbox();renderMoods();renderNb();renderLeer();renderIns();renderRec();renderFr();renderPiano();renderMt()}
+function renderAll(){ensure();try{renderSalud()}catch(e){}renderIdeas();renderHoy();renderInbox();renderMoods();renderNb();renderLeer();renderIns();renderRec();renderFr();renderPiano();renderMt()}
 
 /* ---------- LETRAS ---------- */
 const WORDS=[['Efímero','Que dura muy poco.'],['Sosiego','Tranquilidad, serenidad.'],['Inefable','Que no se puede explicar con palabras.'],['Arrebol','Color rojo de las nubes iluminadas por el sol.'],['Ensimismarse','Sumirse en uno mismo, abstraerse de lo que pasa alrededor.'],['Serendipia','Hallazgo valioso que aparece por casualidad.'],['Vislumbrar','Ver algo de forma tenue; empezar a intuirlo.'],['Quimera','Algo que se imagina como posible y no lo es.'],['Taciturno','Callado, silencioso; a menudo triste.'],['Resquicio','Abertura estrecha; una pequeña oportunidad.'],['Evocar','Traer algo a la memoria o a la imaginación.'],['Fulgor','Resplandor con luz propia.'],['Desasosiego','Inquietud, falta de calma.'],['Mesura','Moderación, medida en lo que se hace o dice.'],['Recóndito','Muy escondido, oculto y reservado.'],['Elocuente','Que habla o escribe de forma que convence o conmueve.'],['Bruma','Niebla, sobre todo la del mar.'],['Vehemente','Que actúa o habla con mucha intensidad.'],['Lánguido','Débil, sin energía, decaído.'],['Etéreo','Sutil, vaporoso, casi sin cuerpo.'],['Atisbar','Mirar con cuidado; ver algo a lo lejos o a medias.'],['Templanza','Moderación y serenidad ante los impulsos.'],['Acuciante','Urgente, que apremia.'],['Ímpetu','Fuerza y energía con que empieza algo.'],['Nostalgia','Pena por algo querido que está lejos o ya pasó.'],['Abismarse','Entregarse por completo a una idea o sentimiento.'],['Ufano','Orgulloso y satisfecho de algo.'],['Sempiterno','Que dura para siempre.'],['Melancolía','Tristeza vaga y profunda, sin causa concreta.'],['Ensueño','Fantasía o ilusión, como soñar despierto.']];
@@ -1773,9 +1775,9 @@ $('#sheet').addEventListener('click',async e=>{const b=e.target.closest('[data-a
   else if(a==='copy'){try{await navigator.clipboard.writeText($('#avUrl').textContent);b.textContent='Copiado'}catch(err){b.textContent='Mantén pulsado para copiar'}}});
 /* buzón de Siri: directo de ntfy y lo que el proceso de GitHub guarda en la nube */
 function inboxTake(items){ensure();S.meta.inSeen=S.meta.inSeen||[];const nw=items.filter(x=>x&&x.id&&x.t&&!S.meta.inSeen.includes(x.id));if(!nw.length)return;
-  S.meta.inSeen=[...S.meta.inSeen,...nw.map(x=>x.id)].slice(-300);capture(nw.map(x=>x.t).join('\n'));saveMeta()}
+  S.meta.inSeen=[...S.meta.inSeen,...nw.map(x=>x.id)].slice(-300);const rest=nw.filter(x=>!renTake(x));if(rest.length)capture(rest.map(x=>x.t).join('\n'));if(rest.length<nw.length)renderAll();saveMeta()}
 async function pollSiri(){const tp=S.meta&&S.meta.inTopic;if(!tp)return;try{const r=await fetch(`https://ntfy.sh/${encodeURIComponent(tp)}/json?poll=1&since=24h`,{cache:'no-store'});if(!r.ok)return;
-  const items=(await r.text()).split('\n').filter(Boolean).map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(m=>m&&m.event==='message').map(m=>({id:m.id,t:m.message}));inboxTake(items)}catch(e){}}
+  const items=(await r.text()).split('\n').filter(Boolean).map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(m=>m&&m.event==='message').map(m=>({id:m.id,t:m.message,ts:m.time*1000}));inboxTake(items)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollSiri()});
 
 $('#focoBack').onclick=()=>{if(history.length>1)history.back();else location.hash='#hoy'};
@@ -1793,7 +1795,85 @@ $('#openBk').onclick=openBk;
 if('serviceWorker' in navigator){let reloaded=false;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const up=()=>reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)up()});setInterval(up,30*60000)}).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||cur||!$('#sos').hidden)return;reloaded=true;location.reload()});}
-restructure();route();drawT();renderSteps();renderInts();nextSpark();renderAll();connect().then(()=>{showSync();syncNow();pollSiri()});
+/* ---------- Salud: progreso, Renpho automático y Strava ---------- */
+function sensure(){if(!S.salud||typeof S.salud!=='object')S.salud={};const s=S.salud;if(!s.strava||typeof s.strava!=='object')s.strava={};if(!Array.isArray(s.act))s.act=[];if(!Array.isArray(s.mk))s.mk=[];return s}
+function renTake(x){if(!/^\s*(renpho|peso)\b/i.test(x.t||''))return false;
+  const ns=(x.t.match(/\d+(?:[.,]\d+)?/g)||[]).map(n=>parseFloat(n.replace(',','.')));const kg=ns[0];if(!(kg>30&&kg<250))return true;
+  let bf=ns[1];if(bf!=null&&bf<1)bf=bf*100;if(!(bf>3&&bf<60))bf=null;
+  const date=ds(new Date(x.ts||Date.now())),prev=fensure().ren.find(r=>r.date===date)||{};
+  addRen({date,kg:Math.round(kg*10)/10,bf:bf!=null?Math.round(bf*10)/10:(prev.bf??null),mm:prev.mm??null,vis:prev.vis??null});return true}
+const SV='https://www.strava.com',GYMT=/WeightTraining|Workout|Crossfit|HighIntensityIntervalTraining/i,RUNT=/Run/i;
+const STY={Run:'Carrera',TrailRun:'Carrera',VirtualRun:'Carrera',Ride:'Bici',VirtualRide:'Bici',EBikeRide:'Bici',MountainBikeRide:'Bici',WeightTraining:'Gimnasio',Workout:'Entreno',Walk:'Caminata',Hike:'Ruta',Swim:'Natación'};
+let stBusy=false,stMsg='',stCode=(()=>{try{return sessionStorage.getItem('chispa.stcode')||''}catch(e){return ''}})();const keepCode=c=>{stCode=c;try{c?sessionStorage.setItem('chispa.stcode',c):sessionStorage.removeItem('chispa.stcode')}catch(e){}};
+const stRedirect=()=>location.origin+location.pathname;
+async function stravaToken(body){const r=await fetch(SV+'/oauth/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('token '+r.status);return r.json()}
+async function stravaCode(code){const st=sensure().strava;if(!st.id||!st.secret)throw new Error('faltan');const t=await stravaToken({client_id:st.id,client_secret:st.secret,code,grant_type:'authorization_code'});
+  Object.assign(st,{access:t.access_token,refresh:t.refresh_token,exp:t.expires_at,name:t.athlete?[t.athlete.firstname,t.athlete.lastname].filter(Boolean).join(' '):'',last:0});lset()}
+async function stravaAccess(){const st=sensure().strava;if(st.access&&st.exp*1000>Date.now()+120e3)return st.access;
+  const t=await stravaToken({client_id:st.id,client_secret:st.secret,grant_type:'refresh_token',refresh_token:st.refresh});st.access=t.access_token;st.refresh=t.refresh_token||st.refresh;st.exp=t.expires_at;lset();return st.access}
+function markFromStrava(){const s=sensure(),g=gymHabit(),r=S.habits.find(h=>h.on&&h.kind!=='quit'&&(h.icon==='run'||/correr|running/i.test(h.name||'')));
+  for(const a of s.act){if(s.mk.includes(a.id))continue;const h=GYMT.test(a.ty)?g:RUNT.test(a.ty)?r:null;if(h&&!h.log[a.d]){h.log[a.d]=1;saveH(h)}s.mk.push(a.id)}s.mk=s.mk.slice(-400)}
+async function stravaSync(force){const s=sensure(),st=s.strava;if(!st.refresh||stBusy)return;if(!force&&st.last&&Date.now()-st.last<15*60e3)return;stBusy=true;stMsg='Sincronizando…';renderSalud();
+  try{const tk=await stravaAccess(),after=Math.floor((st.last?st.last-3*864e5:Date.now()-60*864e5)/1000);
+    const r=await fetch(`${SV}/api/v3/athlete/activities?after=${after}&per_page=100`,{headers:{Authorization:'Bearer '+tk}});
+    if(r.status===401){st.access='';throw new Error('401')}if(!r.ok)throw new Error(String(r.status));const list=await r.json(),map=new Map(s.act.map(a=>[a.id,a]));
+    for(const a of list){const d=String(a.start_date_local||a.start_date||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(d))continue;
+      map.set(String(a.id),{id:String(a.id),d,tm:String(a.start_date_local||'').slice(11,16),n:String(a.name||'').slice(0,80),ty:String(a.sport_type||a.type||''),km:a.distance?Math.round(a.distance/100)/10:0,min:Math.round((a.moving_time||a.elapsed_time||0)/60)})}
+    const cut=back(120);s.act=[...map.values()].filter(a=>a.d>=cut).sort((a,b)=>(b.d+b.tm).localeCompare(a.d+a.tm));
+    markFromStrava();st.last=Date.now();stMsg='';lset();stBusy=false;renderAll();return}
+  catch(e){stMsg=e.message==='401'||/^token 4/.test(e.message)?'Strava ha caducado el permiso: vuelve a conectar.':'No he podido hablar con Strava. Lo intento la próxima vez que abras Chispa.'}
+  stBusy=false;renderSalud()}
+async function stravaReturn(){const q=new URLSearchParams(location.search);if(q.get('state')!=='chispa')return;const code=q.get('code');
+  history.replaceState(null,'',location.pathname+'#salud');if(!code){stMsg='Strava no dio permiso. Vuelve a intentarlo y pulsa Autorizar.';route();return}
+  const st=sensure().strava;
+  if(st.id&&st.secret){try{await stravaCode(code);stMsg='';route();await stravaSync(true);return}catch(e){stMsg='No pude completar la conexión con Strava. Prueba otra vez.'}}
+  else keepCode(code);
+  route();renderSalud()}
+function renderSalud(){const v=$('#v-salud');if(!v||!S.ready)return;const s=sensure(),st=s.strava,f=fensure(),r=f.ren[0];
+  const old=r&&f.ren.find(x=>x.date<=kd(r.date,28)),dl=(a,b,u)=>a!=null&&b!=null?` <span class="${a-b<=0?'gd':'bd'}">${a-b>0?'+':''}${n1(a-b)}${u}</span>`:'';
+  const pts=f.ren.slice(0,40).reverse(),W=320,H=90;let chart='';
+  if(pts.length>1){const ys=pts.map(x=>x.kg),y0=Math.min(...ys)-.4,y1=Math.max(...ys)+.4,X=i=>8+i*(W-16)/(pts.length-1),Y=y=>H-8-(y-y0)/(y1-y0)*(H-16);
+    chart=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:110px;display:block;margin-top:12px" preserveAspectRatio="none" aria-label="Evolución del peso"><polyline points="${pts.map((x,i)=>X(i).toFixed(1)+','+Y(x.kg).toFixed(1)).join(' ')}" fill="none" stroke="#22a868" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><p class="sm mut" style="display:flex;justify-content:space-between"><span>${fmt(pts[0].date)}</span><span>${fmt(pts[pts.length-1].date)}</span></p>`}
+  const mon=back((new Date().getDay()+6)%7),g=gymHabit(),rh=S.habits.find(h=>h.on&&h.kind!=='quit'&&(h.icon==='run'||/correr|running/i.test(h.name||'')));
+  let goal=0,hechos=0;for(let i=0;i<7;i++){const k=kd(mon,-i);const want=(g&&sched(g,k))||(rh&&sched(rh,k));if(want)goal++;if((g&&g.log[k])||(rh&&rh.log[k])||s.act.some(a=>a.d===k))hechos++}
+  const tp=S.meta&&S.meta.inTopic;
+  let h=`<h2 class="pt">Progreso</h2><p class="mut sm" style="margin-top:4px">Peso, entrenos y actividad</p>
+  <div class="stats"><div><b>${r?n1(r.kg):'—'}</b><span>kg${r&&old?dl(r.kg,old.kg,''):''}</span></div><div><b>${r&&r.bf?n1(r.bf):'—'}</b><span>% grasa${r&&old&&r.bf&&old.bf?dl(r.bf,old.bf,''):''}</span></div><div><b>${hechos}/${goal||'—'}</b><span>entrenos semana</span></div></div>
+  <div class="card"><h3>Peso</h3><p class="sm mut" style="margin-top:4px">${r?'Último pesaje: '+fmt(r.date)+(old?' · cambio frente al '+fmt(old.date):''):'Aún no hay pesajes.'}</p>${chart||'<p class="sm mut" style="margin-top:10px">Con dos pesajes verás la evolución aquí.</p>'}<button class="mini2" data-sl="ren" style="margin-top:10px">Añadir a mano</button></div>
+  <div class="card" style="margin-top:14px"><h3>Renpho automático</h3><p class="sm mut" style="margin-top:4px">Renpho guarda cada pesaje en Salud del iPhone. Un atajo lo manda a Chispa en cuanto cierras la app de Renpho.</p>`;
+  if(!tp)h+=`<button class="pri" data-sl="topic" style="width:100%;margin-top:12px">Preparar</button>`;
+  else h+=`<ol class="sm steps2"><li>App Salud → tu foto → Apps → <b>Renpho Health</b> → activa todo</li><li>Atajos → <b>+</b> → acción <b>Buscar muestras de salud</b>: tipo <b>Peso</b>, ordenar por <b>Fecha de inicio</b>, <b>Más reciente primero</b>, límite <b>1</b></li><li>Otra <b>Buscar muestras de salud</b> igual con <b>Porcentaje de grasa corporal</b></li><li>Acción <b>Texto</b>: escribe <code>renpho</code>, espacio, la primera búsqueda (tócala → <b>Valor</b>), espacio, la segunda (→ <b>Valor</b>)</li><li>Acción <b>Obtener contenido de URL</b><br>URL: <code>https://ntfy.sh/${esc(tp)}</code> <button class="mini2" data-sl="copytp">Copiar</button><br>Método <b>POST</b> · Cuerpo <b>Archivo</b> → <b>Texto</b></li><li>Nómbralo <b>Pesaje a Chispa</b></li><li>Automatización → <b>+</b> → <b>App</b> → Renpho Health → <b>Se cierra</b> → <b>Ejecutar inmediatamente</b> → Pesaje a Chispa</li></ol><p class="sm mut" style="margin-top:8px">El músculo y la grasa visceral no pasan a Salud: si los quieres, añádelos a mano.</p>`;
+  h+=`<p class="sm" id="slMsg" style="margin-top:8px;font-weight:700"></p></div><div class="card" style="margin-top:14px">`;
+  if(st.refresh){const a=s.act.slice(0,10);
+    h+=`<h3>Strava conectado</h3><p class="sm mut" style="margin-top:4px">${st.name?esc(st.name)+' · ':''}${stBusy?'sincronizando…':st.last?'actualizado a las '+new Date(st.last).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):'aún sin datos'}</p>
+    <div class="row" style="margin-top:10px"><button class="mini2" data-sl="stsync">Sincronizar</button><button class="mini2" data-sl="stoff">Desconectar</button></div>${stMsg&&!stBusy?`<p class="sm" style="margin-top:8px;font-weight:700">${esc(stMsg)}</p>`:''}
+    <ul class="list" style="margin-top:12px">${a.length?a.map(x=>`<li><span><b>${esc(STY[x.ty]||x.ty)}</b> · ${esc(x.n)}</span><span class="sm mut" style="flex:none">${fmt(x.d)}${x.km?' · '+n1(x.km)+' km':''}${x.min?' · '+x.min+' min':''}</span></li>`).join(''):'<li class="sm mut">Sin actividades en los últimos 60 días.</li>'}</ul>
+    <p class="sm mut" style="margin-top:10px">Lo que hagas en Strava marca solo el gimnasio o la carrera del día. Para que lleguen tus entrenos de Hevy: Hevy → Perfil → Ajustes → Integraciones → Strava → Conectar.</p>`}
+  else{h+=`<h3>Strava</h3><p class="sm mut" style="margin-top:4px">Tus carreras y, si conectas Hevy con Strava, tus entrenos de gimnasio. Se marcan solos al abrir Chispa. Gratis.</p>`;
+    if(stCode)h+=`<div class="note"><b>Casi está.</b> Has vuelto de Strava fuera de la app. Copia este código, abre Chispa desde la pantalla de inicio y pégalo abajo, en «¿Te ha salido un código?»:<br><code style="word-break:break-all">${esc(stCode)}</code><br><button class="mini2" data-sl="copycode" style="margin-top:8px">Copiar código</button></div>`;
+    h+=`<ol class="sm steps2"><li>En el navegador, entra en <a href="https://www.strava.com/settings/api" target="_blank" rel="noopener">strava.com/settings/api</a> y crea una aplicación: nombre <b>Chispa</b>, categoría <b>Visualizer</b>, sitio web <code>${esc(stRedirect())}</code>, dominio de devolución de llamada <code>${esc(location.host)}</code></li><li>Copia aquí el <b>ID de cliente</b> y el <b>secreto de cliente</b></li><li>Pulsa Conectar y en Strava toca <b>Autorizar</b></li></ol>
+    <label class="fld">ID de cliente<input id="stId" inputmode="numeric" autocomplete="off" value="${esc(st.id||'')}"></label><label class="fld">Secreto de cliente<input id="stSec" autocomplete="off" spellcheck="false" value="${esc(st.secret||'')}"></label>
+    <button class="pri" data-sl="stgo" style="width:100%;margin-top:12px">Conectar con Strava</button>
+    <details style="margin-top:12px"><summary class="sm" style="font-weight:800;cursor:pointer">¿Te ha salido un código?</summary><label class="fld">Código<input id="stCodeIn" autocomplete="off" spellcheck="false"></label><button data-sl="stcode" style="width:100%;margin-top:8px">Usar código</button></details>
+    ${stMsg?`<p class="sm" style="margin-top:8px;font-weight:700">${esc(stMsg)}</p>`:''}`}
+  h+=`</div>`;v.innerHTML=h}
+function saludInit(){const v=document.createElement('section');v.id='v-salud';v.hidden=true;$('main').appendChild(v);
+  const nf=$('#nav [data-t="comida"]');if(nf)nf.onclick=e=>{e.preventDefault();openFood()};
+  const say=t=>{const m=$('#slMsg');if(m)m.textContent=t};
+  v.addEventListener('click',async e=>{const b=e.target.closest('[data-sl]');if(!b)return;const a=b.dataset.sl,st=sensure().strava;
+    if(a==='ren')openFood('datos');
+    else if(a==='topic'){ensureTopic();lset();renderSalud()}
+    else if(a==='copytp')navigator.clipboard.writeText('https://ntfy.sh/'+S.meta.inTopic).then(()=>say('URL copiada'),()=>say('No se pudo copiar'));
+    else if(a==='copycode')navigator.clipboard.writeText(stCode).then(()=>{b.textContent='Copiado'},()=>{});
+    else if(a==='stgo'){const id=$('#stId').value.trim(),sec=$('#stSec').value.trim();if(!/^\d+$/.test(id)||sec.length<20){stMsg='Revisa el ID (solo números) y el secreto (es largo).';renderSalud();return}
+      st.id=id;st.secret=sec;lset();location.href=`${SV}/oauth/authorize?client_id=${encodeURIComponent(id)}&response_type=code&redirect_uri=${encodeURIComponent(stRedirect())}&approval_prompt=auto&scope=read,activity:read_all&state=chispa`}
+    else if(a==='stcode'){const c=$('#stCodeIn').value.trim(),id=$('#stId').value.trim(),sec=$('#stSec').value.trim();if(id)st.id=id;if(sec)st.secret=sec;
+      if(!c||!st.id||!st.secret){stMsg='Pon el ID, el secreto y el código.';renderSalud();return}
+      stMsg='Conectando…';renderSalud();try{await stravaCode(c);stMsg='';keepCode('');await stravaSync(true)}catch(err){stMsg='Ese código no vale (caducan en unos minutos). Pulsa Conectar otra vez.';renderSalud()}}
+    else if(a==='stsync')stravaSync(true);
+    else if(a==='stoff'){const s=sensure();s.strava={id:st.id,secret:st.secret};stMsg='';lset();renderSalud()}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.ready)stravaSync()})}
+restructure();saludInit();route();drawT();renderSteps();renderInts();nextSpark();renderAll();connect().then(async()=>{showSync();await stravaReturn();syncNow();pollSiri();stravaSync()});
 window._day=back(0);document.addEventListener('visibilitychange',()=>{if(document.hidden||!S.ready)return;const t=back(0);if(window._day!==t){window._day=t;sel=t}renderHoy()});
 setInterval(()=>{if(!S.ready)return;const t=back(0);if(window._day!==t){window._day=t;sel=t;renderHoy()}else if(!$('#v-hoy').hidden&&$('#sheet').hidden&&document.activeElement===document.body)renderHoy()},60000);
 }
