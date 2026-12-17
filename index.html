@@ -286,7 +286,12 @@ nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(sa
 nav a{display:grid;place-items:center;gap:1px;min-height:54px;border-radius:20px;color:var(--bg);opacity:.6;text-decoration:none;font-size:12px;font-weight:800;transition:background .2s,opacity .2s}
 nav a.on{opacity:1;background:rgba(127,127,127,.22)}nav a.on svg{color:#ffc93c}
 </style>
-<style>#capF,#capMsg,#taskBox,#parked,#limitHint{display:none!important}#v-yo .yh,#v-yo .tools,#y-ins,#y-leer,#y-ideas,#yWeek{display:none!important}</style>
+<style>#capF,#capMsg,#taskBox,#parked,#limitHint,#dayNote,#empty{display:none!important}
+.glance{grid-column:1/-1;margin-top:6px}.glance h3{margin:0 4px 10px}
+.glg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gl{display:grid;gap:3px;align-content:start;text-align:left;padding:14px;min-height:98px;border-radius:22px;background:var(--card);box-shadow:var(--sh);color:var(--ink);text-decoration:none;font:inherit;border:2px solid transparent;width:100%}
+.gl small{font-size:12px;color:var(--mut);font-weight:800}.gl b{font-size:18px;line-height:1.2;overflow-wrap:anywhere}.gl em{font-style:normal;font-size:13px;color:var(--mut)}
+.gl.ok{border-color:color-mix(in srgb,#22a868 45%,transparent)}.gl.ok em{color:#22a868;font-weight:800}#v-yo .yh,#v-yo .tools,#y-ins,#y-leer,#y-ideas,#yWeek{display:none!important}</style>
 <nav id="nav">
   <a href="#hoy" data-t="hoy"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M14 16.5l2 2 3.5-4"/></svg>Hoy</a>
   <a href="#hoy" data-t="comida"><svg class="i" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/></svg>Comida</a>
@@ -590,7 +595,7 @@ const DOTS=sv('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="1
 
 const S={habits:[],inbox:[],meta:{reasons:[]},moods:[],writes:[],books:[],toread:[],gym:{tpl:{},sessions:[]},cards:[],piano:{pieces:[],log:{}},reviews:[],updated:0,ready:false};
 let db=null,uid=null,remote=false,sample=null,sel=back(0);
-const LK='chispa.v1',APPV='31',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks','push','food','salud'];
+const LK='chispa.v1',APPV='32',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks','push','food','salud'];
 function writeLocal(){const o={updated:S.updated||0};K.forEach(k=>o[k]=S[k]);try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
 function lset(){S.updated=Date.now();writeLocal();syncSoon()}
 function lget(){try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}}
@@ -637,6 +642,7 @@ function migrate(){
     S.meta.mig1=1}
   if(!S.meta.mig2){const g=S.habits.find(h=>/gimnasio|gym/i.test(h.name||'')&&h.days&&h.days.length);if(g&&!(g.plan&&Object.keys(g.plan).length)){g.plan={1:'Push',2:'Pull',4:'Pierna',5:'Cuerpo completo'};saveH(g)}S.meta.mig2=1}
   if(!S.meta.mig3){const g=S.habits.find(h=>h.kind!=='quit'&&(h.icon==='gym'||/gimnas|gym/i.test(h.name||'')));if(g&&!g.ext){g.ext='hevy';saveH(g)}S.meta.mig3=1}
+  if(!S.meta.mig5){S.habits.forEach(h=>{if(h.on&&(h.kind==='quit'||/fumar|tabaco|cigarr/i.test(h.name||''))){h.on=false;saveH(h)}});S.meta.mig5=1}
   if(!S.meta.mig4){S.habits.forEach(h=>{if(h.on&&/franc|piano|escrib|leer|lectur|m[uú]sic|crea/i.test(h.name||'')){h.on=false;saveH(h)}});S.meta.mig4=1}
   saveMeta()}
 const isDone=(h,k)=>h.kind==='quit'?h.log[k]===0:!!h.log[k];
@@ -680,7 +686,7 @@ function renderHoy(){renderSky();
    $('#heroP').textContent=!S.habits.length?'Carga tus ejemplos para empezar.':bad?'Con una cosa basta.':!isToday?'Toca lo que se te olvidó marcar.':bits.length?bits.join(' · ').replace(/^./,c=>c.toUpperCase()):''}
   const lh=$('#limitHint');lh.hidden=b.length<=3;
   lh.innerHTML=`<span>Tienes <b>${b.length}</b> hábitos en foco. Con más de 3 a la vez la saturación llega antes.</span>`;
-  $('#grid').innerHTML=(S.habits.length||S.tasks.length?renderAgenda():'')+(sel<=back(0)?on.filter(h=>h.kind==='quit').map(quitTile).join(''):'');
+  $('#grid').innerHTML=glanceHTML();
   const p=$('#parked');p.hidden=!off.length;
   p.innerHTML=`<span class="sm mut" style="font-weight:800">Aparcados</span>`+off.map(h=>`<button data-open="${esc(h.id)}">${esc(h.name)}</button>`).join('');
   renderNote();renderExtras();renderFoodCard();renderTasks();renderNow();workLine();yBad();
@@ -1834,8 +1840,7 @@ function renderSalud(){const v=$('#v-salud');if(!v||!S.ready)return;const s=sens
   const pts=f.ren.slice(0,40).reverse(),W=320,H=90;let chart='';
   if(pts.length>1){const ys=pts.map(x=>x.kg),y0=Math.min(...ys)-.4,y1=Math.max(...ys)+.4,X=i=>8+i*(W-16)/(pts.length-1),Y=y=>H-8-(y-y0)/(y1-y0)*(H-16);
     chart=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:110px;display:block;margin-top:12px" preserveAspectRatio="none" aria-label="Evolución del peso"><polyline points="${pts.map((x,i)=>X(i).toFixed(1)+','+Y(x.kg).toFixed(1)).join(' ')}" fill="none" stroke="#22a868" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><p class="sm mut" style="display:flex;justify-content:space-between"><span>${fmt(pts[0].date)}</span><span>${fmt(pts[pts.length-1].date)}</span></p>`}
-  const mon=back((new Date().getDay()+6)%7),g=gymHabit(),rh=S.habits.find(h=>h.on&&h.kind!=='quit'&&(h.icon==='run'||/correr|running/i.test(h.name||'')));
-  let goal=0,hechos=0;for(let i=0;i<7;i++){const k=kd(mon,-i);const want=(g&&sched(g,k))||(rh&&sched(rh,k));if(want)goal++;if((g&&g.log[k])||(rh&&rh.log[k])||s.act.some(a=>a.d===k))hechos++}
+  const {goal,hechos}=weekTrain();
   const tp=S.meta&&S.meta.inTopic;
   let h=`<h2 class="pt">Progreso</h2><p class="mut sm" style="margin-top:4px">Peso, entrenos y actividad</p>
   <div class="stats"><div><b>${r?n1(r.kg):'—'}</b><span>kg${r&&old?dl(r.kg,old.kg,''):''}</span></div><div><b>${r&&r.bf?n1(r.bf):'—'}</b><span>% grasa${r&&old&&r.bf&&old.bf?dl(r.bf,old.bf,''):''}</span></div><div><b>${hechos}/${goal||'—'}</b><span>entrenos semana</span></div></div>
@@ -1857,7 +1862,21 @@ function renderSalud(){const v=$('#v-salud');if(!v||!S.ready)return;const s=sens
     <details style="margin-top:12px"><summary class="sm" style="font-weight:800;cursor:pointer">¿Te ha salido un código?</summary><label class="fld">Código<input id="stCodeIn" autocomplete="off" spellcheck="false"></label><button data-sl="stcode" style="width:100%;margin-top:8px">Usar código</button></details>
     ${stMsg?`<p class="sm" style="margin-top:8px;font-weight:700">${esc(stMsg)}</p>`:''}`}
   h+=`</div>`;v.innerHTML=h}
-function saludInit(){const v=document.createElement('section');v.id='v-salud';v.hidden=true;$('main').appendChild(v);
+
+const runHabit=()=>S.habits.find(h=>h.on&&h.kind!=='quit'&&(h.icon==='run'||/correr|running/i.test(h.name||'')));
+function weekTrain(){const s=sensure(),mon=back((new Date().getDay()+6)%7),g=gymHabit(),rh=runHabit();let goal=0,hechos=0;
+  for(let i=0;i<7;i++){const k=kd(mon,-i);if((g&&sched(g,k))||(rh&&sched(rh,k)))goal++;if((g&&g.log[k])||(rh&&rh.log[k])||s.act.some(a=>a.d===k))hechos++}return{goal,hechos}}
+function glanceHTML(){if(!S.ready)return'';const k=sel,s=sensure(),f=fensure(),r=f.ren[0],old=r&&f.ren.find(x=>x.date<=kd(r.date,28)),g=gymHabit(),rh=runHabit(),t=[];
+  const gt=g&&sched(g,k)?g:rh&&sched(rh,k)?rh:null,act=s.act.filter(a=>a.d===k),aTxt=a=>esc(STY[a.ty]||a.ty)+(a.km?' · '+n1(a.km)+' km':a.min?' · '+a.min+' min':'');
+  if(gt){const done=isDone(gt,k),pl=planOf(gt,k),tm=effTime(gt,k);t.push(`<button class="gl${done?' ok':''}" data-tool="${esc(gt.id)}"><small>Entreno</small><b>${esc(pl||gt.name)}</b><em>${done?'Hecho'+(act[0]?' · '+aTxt(act[0]):''):tm?'A las '+esc(tm)+' · toca para empezar':'Toca para empezar'}</em></button>`)}
+  else t.push(`<a class="gl${act[0]?' ok':''}" href="#salud"><small>Entreno</small><b>Descanso</b><em>${act[0]?aTxt(act[0]):'Toca recuperar'}</em></a>`);
+  t.push(`<a class="gl" href="#salud"><small>Peso</small><b>${r?n1(r.kg)+' kg':'Sin pesajes'}</b><em>${r?(old?`<span class="${r.kg-old.kg<=0?'gd':'bd'}">${r.kg-old.kg>0?'+':''}${n1(r.kg-old.kg)} kg</span> en 4 semanas`:'Último: '+fmt(r.date))+(r.bf?' · '+n1(r.bf)+' % grasa':''):'Conecta el Renpho en Progreso'}</em></a>`);
+  const w=weekTrain();t.push(`<a class="gl${w.goal&&w.hechos>=w.goal?' ok':''}" href="#salud"><small>Esta semana</small><b>${w.hechos}/${w.goal||'—'} entrenos</b><em>${w.goal&&w.hechos>=w.goal?'Semana completa':w.goal?'Te quedan '+Math.max(0,w.goal-w.hechos):'Sin plan de entreno'}</em></a>`);
+  const sh=S.work&&S.work.shifts&&S.work.shifts[k];t.push(`<button class="gl" data-gl="work"><small>Trabajo</small><b>${sh?(sh.off?'Libras':esc(segTxt(sh))):'Turno sin poner'}</b><em>${sh?(sh.off?'Día libre':'Las comidas se ajustan al turno'):'Toca para añadirlo'}</em></button>`);
+  t.push(`<button class="gl" data-food="compra"><small>Compra</small><b>Lista de la semana</b><em>Sale de tu menú</em></button>`);
+  const la=s.act[0];t.push(la?`<a class="gl" href="#salud"><small>Última actividad</small><b>${esc(STY[la.ty]||la.ty)}</b><em>${fmt(la.d)}${la.km?' · '+n1(la.km)+' km':''}${la.min?' · '+la.min+' min':''}</em></a>`:`<a class="gl" href="#salud"><small>Strava</small><b>Sin conectar</b><em>Conéctalo en Progreso</em></a>`);
+  return `<div class="glance"><h3>Vistazo</h3><div class="glg">${t.join('')}</div></div>`}
+function saludInit(){$('#v-hoy').addEventListener('click',e=>{if(e.target.closest('[data-gl="work"]'))openWork()});const v=document.createElement('section');v.id='v-salud';v.hidden=true;$('main').appendChild(v);
   const nf=$('#nav [data-t="comida"]');if(nf)nf.onclick=e=>{e.preventDefault();openFood()};
   const say=t=>{const m=$('#slMsg');if(m)m.textContent=t};
   v.addEventListener('click',async e=>{const b=e.target.closest('[data-sl]');if(!b)return;const a=b.dataset.sl,st=sensure().strava;
