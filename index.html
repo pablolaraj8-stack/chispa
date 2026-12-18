@@ -291,6 +291,7 @@ nav a.on{opacity:1;background:rgba(127,127,127,.22)}nav a.on svg{color:#ffc93c}
 .glg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .gl{display:grid;gap:3px;align-content:start;text-align:left;padding:14px;min-height:98px;border-radius:22px;background:var(--card);box-shadow:var(--sh);color:var(--ink);text-decoration:none;font:inherit;border:2px solid transparent;width:100%}
 .gl small{font-size:12px;color:var(--mut);font-weight:800}.gl b{font-size:18px;line-height:1.2;overflow-wrap:anywhere}.gl em{font-style:normal;font-size:13px;color:var(--mut)}
+.gl.wide{grid-column:1/-1;min-height:0}.gl .fbar{display:block;height:6px;border-radius:9px;background:var(--soft);position:relative;overflow:hidden;margin:4px 0 2px}.gl .fbar::after{content:'';position:absolute;inset:0;width:var(--w);background:#22a868;border-radius:9px}
 .gl.ok{border-color:color-mix(in srgb,#22a868 45%,transparent)}.gl.ok em{color:#22a868;font-weight:800}#v-yo .yh,#v-yo .tools,#y-ins,#y-leer,#y-ideas,#yWeek{display:none!important}</style>
 <nav id="nav">
   <a href="#hoy" data-t="hoy"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><path d="M14 16.5l2 2 3.5-4"/></svg>Hoy</a>
@@ -595,7 +596,7 @@ const DOTS=sv('<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="1
 
 const S={habits:[],inbox:[],meta:{reasons:[]},moods:[],writes:[],books:[],toread:[],gym:{tpl:{},sessions:[]},cards:[],piano:{pieces:[],log:{}},reviews:[],updated:0,ready:false};
 let db=null,uid=null,remote=false,sample=null,sel=back(0);
-const LK='chispa.v1',APPV='33',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks','push','food','salud'];
+const LK='chispa.v1',APPV='34',K=['habits','inbox','meta','moods','writes','books','toread','gym','cards','piano','reviews','work','tasks','push','food','salud'];
 function writeLocal(){const o={updated:S.updated||0};K.forEach(k=>o[k]=S[k]);try{localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
 function lset(){S.updated=Date.now();writeLocal();syncSoon()}
 function lget(){try{return JSON.parse(localStorage.getItem(LK)||'null')}catch(e){return null}}
@@ -1781,7 +1782,7 @@ $('#sheet').addEventListener('click',async e=>{const b=e.target.closest('[data-a
   else if(a==='copy'){try{await navigator.clipboard.writeText($('#avUrl').textContent);b.textContent='Copiado'}catch(err){b.textContent='Mantén pulsado para copiar'}}});
 /* buzón de Siri: directo de ntfy y lo que el proceso de GitHub guarda en la nube */
 function inboxTake(items){ensure();S.meta.inSeen=S.meta.inSeen||[];const nw=items.filter(x=>x&&x.id&&x.t&&!S.meta.inSeen.includes(x.id));if(!nw.length)return;
-  S.meta.inSeen=[...S.meta.inSeen,...nw.map(x=>x.id)].slice(-300);const rest=nw.filter(x=>!renTake(x));if(rest.length)capture(rest.map(x=>x.t).join('\n'));if(rest.length<nw.length)renderAll();saveMeta()}
+  S.meta.inSeen=[...S.meta.inSeen,...nw.map(x=>x.id)].slice(-300);const rest=nw.filter(x=>!renTake(x)&&!dayTake(x));if(rest.length)capture(rest.map(x=>x.t).join('\n'));if(rest.length<nw.length)renderAll();saveMeta()}
 async function pollSiri(){const tp=S.meta&&S.meta.inTopic;if(!tp)return;try{const r=await fetch(`https://ntfy.sh/${encodeURIComponent(tp)}/json?poll=1&since=24h`,{cache:'no-store'});if(!r.ok)return;
   const items=(await r.text()).split('\n').filter(Boolean).map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(m=>m&&m.event==='message').map(m=>({id:m.id,t:m.message,ts:m.time*1000}));inboxTake(items)}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollSiri()});
@@ -1844,8 +1845,8 @@ function renderSalud(){const v=$('#v-salud');if(!v||!S.ready)return;const s=sens
   const tp=S.meta&&S.meta.inTopic;
   let h=`<h2 class="pt">Progreso</h2><p class="mut sm" style="margin-top:4px">Peso, entrenos y actividad</p>
   <div class="stats"><div><b>${r?n1(r.kg):'—'}</b><span>kg${r&&old?dl(r.kg,old.kg,''):''}</span></div><div><b>${r&&r.bf?n1(r.bf):'—'}</b><span>% grasa${r&&old&&r.bf&&old.bf?dl(r.bf,old.bf,''):''}</span></div><div><b>${hechos}/${goal||'—'}</b><span>entrenos semana</span></div></div>
-  <div class="card"><h3>Peso</h3><p class="sm mut" style="margin-top:4px">${r?'Último pesaje: '+fmt(r.date)+(old?' · cambio frente al '+fmt(old.date):''):'Aún no hay pesajes.'}</p>${chart||'<p class="sm mut" style="margin-top:10px">Con dos pesajes verás la evolución aquí.</p>'}<button class="mini2" data-sl="ren" style="margin-top:10px">Añadir a mano</button></div>
-  <div class="card" style="margin-top:14px"><h3>Renpho automático</h3><p class="sm mut" style="margin-top:4px">Renpho guarda cada pesaje en Salud del iPhone. Un atajo lo manda a Chispa en cuanto cierras la app de Renpho.</p>`;
+  ${weekCardHTML()}<div class="card"><h3>Peso</h3><p class="sm mut" style="margin-top:4px">${r?'Último pesaje: '+fmt(r.date)+(old?' · cambio frente al '+fmt(old.date):''):'Aún no hay pesajes.'}</p>${chart||'<p class="sm mut" style="margin-top:10px">Con dos pesajes verás la evolución aquí.</p>'}<button class="mini2" data-sl="ren" style="margin-top:10px">Añadir a mano</button></div>
+  ${pasosCardHTML()}<div class="card" style="margin-top:14px"><h3>Renpho automático</h3><p class="sm mut" style="margin-top:4px">Renpho guarda cada pesaje en Salud del iPhone. Un atajo lo manda a Chispa en cuanto cierras la app de Renpho.</p>`;
   if(!tp)h+=`<button class="pri" data-sl="topic" style="width:100%;margin-top:12px">Preparar</button>`;
   else h+=`<ol class="sm steps2"><li>App Salud → tu foto → Apps → <b>Renpho Health</b> → activa todo</li><li>Atajos → <b>+</b> → acción <b>Buscar muestras de salud</b>: tipo <b>Peso</b>, ordenar por <b>Fecha de inicio</b>, <b>Más reciente primero</b>, límite <b>1</b></li><li>Otra <b>Buscar muestras de salud</b> igual con <b>Porcentaje de grasa corporal</b></li><li>Acción <b>Texto</b>: escribe <code>renpho</code>, espacio, la primera búsqueda (tócala → <b>Valor</b>), espacio, la segunda (→ <b>Valor</b>)</li><li>Acción <b>Obtener contenido de URL</b><br>URL: <code>https://ntfy.sh/${esc(tp)}</code> <button class="mini2" data-sl="copytp">Copiar</button><br>Método <b>POST</b> · Cuerpo <b>Archivo</b> → <b>Texto</b></li><li>Nómbralo <b>Pesaje a Chispa</b></li><li>Automatización → <b>+</b> → <b>App</b> → Renpho Health → <b>Se cierra</b> → <b>Ejecutar inmediatamente</b> → Pesaje a Chispa</li></ol><p class="sm mut" style="margin-top:8px">El músculo y la grasa visceral no pasan a Salud: si los quieres, añádelos a mano.</p>`;
   h+=`<p class="sm" id="slMsg" style="margin-top:8px;font-weight:700"></p></div><div class="card" style="margin-top:14px">`;
@@ -1863,6 +1864,34 @@ function renderSalud(){const v=$('#v-salud');if(!v||!S.ready)return;const s=sens
     ${stMsg?`<p class="sm" style="margin-top:8px;font-weight:700">${esc(stMsg)}</p>`:''}`}
   h+=`</div>`;v.innerHTML=h}
 
+function dayTake(x){const t=String(x.t||'');if(!/^\s*salud\b/i.test(t))return false;const s=sensure();if(!s.day||typeof s.day!=='object')s.day={};
+  const d=new Date(x.ts||Date.now());if(d.getHours()<4)d.setDate(d.getDate()-1);const k=ds(d),o={...(s.day[k]||{})};
+  const ps=t.match(/pasos\D{0,12}?(\d{1,3}(?:[.,\s\u00a0]\d{3})+|\d+(?:[.,]\d+)?)/i);if(ps){const v=ps[1],n=/^\d{1,3}([.,\s\u00a0]\d{3})+$/.test(v)?+v.replace(/[.,\s\u00a0]/g,''):Math.round(parseFloat(v.replace(',','.')));if(n>=0&&n<150000)o.st=n}
+  const sl=t.match(/sue[nñ]o\D{0,12}?(\d+(?:[.,]\d+)?)/i);if(sl){let h=parseFloat(sl[1].replace(',','.'));if(h>1000)h/=3600;else if(h>24)h/=60;if(h>0&&h<16)o.sl=Math.round(h*10)/10}
+  s.day[k]=o;const cut=back(120);Object.keys(s.day).forEach(q=>{if(q<cut)delete s.day[q]});lset();return true}
+const STEP_GOAL=8000,dayOf=k=>(sensure().day||{})[k]||{};
+function rangeKeys(a,b){const o=[];for(let k=a;k<=b;k=kd(k,-1))o.push(k);return o}
+function weekSum(){const f=fensure(),s=sensure(),sun=new Date().getDay()===0,mon=back((new Date().getDay()+6)%7),a=sun?mon:kd(mon,7),b=sun?back(0):kd(mon,1);
+  const avg=(x,y)=>{const v=f.ren.filter(r=>r.date>=x&&r.date<=y).map(r=>+r.kg).filter(n=>n>0);return v.length?v.reduce((p,q)=>p+q,0)/v.length:null};
+  const a0=avg(a,b),a1=avg(kd(a,7),kd(b,7)),a2=avg(kd(a,14),kd(b,14)),ks=rangeKeys(a,b),g=gymHabit(),rh=runHabit();
+  let goal=0,done=0,ate=0,st=[],sl=[];ks.forEach(k=>{if((g&&sched(g,k))||(rh&&sched(rh,k)))goal++;if((g&&g.log[k])||(rh&&rh.log[k])||s.act.some(x=>x.d===k))done++;
+    const e=(S.food.ate||{})[k]||{};ate+=Object.values(e).filter(Boolean).length;const dd=dayOf(k);if(dd.st!=null)st.push(dd.st);if(dd.sl!=null)sl.push(dd.sl)});
+  const mean=v=>v.length?v.reduce((p,q)=>p+q,0)/v.length:null;
+  let tip=null;if(a0!=null&&a2!=null&&a0>=a2-0.2)tip={t:'Llevas 2 semanas sin bajar de peso. Prueba a recortar 100 kcal al día.',v:-100};
+  else if(a0!=null&&a1!=null&&a1-a0>a1*0.01)tip={t:'Estás bajando más del 1 % por semana: súbele 100 kcal para no perder músculo.',v:100};
+  return{a,b,a0,a1,goal,done,meals:ate,mealsMax:ks.length*4,st:mean(st),sl:mean(sl),tip,sun}}
+function weekCardHTML(){const w=weekSum(),f=fensure(),d=w.a0!=null&&w.a1!=null?w.a0-w.a1:null;
+  return `<div class="card" style="margin-bottom:14px"><h3>${w.sun?'Resumen de esta semana':'Resumen de la semana pasada'}</h3><p class="sm mut" style="margin-top:4px">Del ${fmt(w.a)} al ${fmt(w.b)}</p>
+  <ul class="list" style="margin-top:10px"><li><span>Peso medio</span><b>${w.a0!=null?n1(w.a0)+' kg':'—'}${d!=null?` <span class="${d<=0?'gd':'bd'}">${d>0?'+':''}${n1(d)}</span>`:''}</b></li>
+  <li><span>Entrenos</span><b>${w.done}/${w.goal||'—'}</b></li><li><span>Comidas cumplidas</span><b>${w.meals}/${w.mealsMax}</b></li>
+  <li><span>Pasos de media</span><b>${w.st!=null?Math.round(w.st).toLocaleString('es-ES'):'—'}</b></li>${w.sl!=null?`<li><span>Sueño de media</span><b>${n1(w.sl)} h</b></li>`:''}</ul>
+  ${w.tip?`<div class="note" style="margin-top:10px">${esc(w.tip.t)}<br><button class="mini2" data-sl="adj" data-v="${w.tip.v}" style="margin-top:8px">${w.tip.v<0?'Recortar':'Subir'} 100 kcal</button> <span class="sm mut">Ajuste actual: ${f.adj>0?'+':''}${+f.adj||0} kcal</span></div>`:w.a0==null?'<p class="sm mut" style="margin-top:8px">Pésate al menos una vez por semana para ver la tendencia.</p>':''}</div>`}
+function pasosCardHTML(){const tp=S.meta&&S.meta.inTopic,ks=rangeKeys(back(6),back(0)),mx=Math.max(STEP_GOAL,...ks.map(k=>dayOf(k).st||0));
+  let h=`<div class="card" style="margin-top:14px"><h3>Pasos y sueño</h3><p class="sm mut" style="margin-top:4px">Objetivo: ${STEP_GOAL.toLocaleString('es-ES')} pasos al día. Llegan solos cada noche desde Salud.</p>
+  <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:90px;margin-top:12px">${ks.map(k=>{const v=dayOf(k).st;return `<div style="display:grid;gap:4px;align-items:end;height:100%"><i style="display:block;border-radius:6px;height:${v?Math.max(4,Math.round(v/mx*70)):4}px;background:${v>=STEP_GOAL?'#22a868':v?'#9ad7b8':'var(--soft)'}"></i><small class="sm mut" style="text-align:center;font-size:11px">${DL[(new Date(k+'T12:00').getDay()+6)%7]||''}</small></div>`}).join('')}</div>`;
+  if(!tp)h+=`<button class="pri" data-sl="topic" style="width:100%;margin-top:12px">Preparar</button>`;
+  else h+=`<details style="margin-top:12px"><summary class="sm" style="font-weight:800;cursor:pointer">Cómo conectarlo (una vez)</summary><ol class="sm steps2"><li>Atajos → <b>+</b> → <b>Buscar muestras de salud</b>: tipo <b>Pasos</b>, fecha de inicio <b>es hoy</b>, agrupar por <b>Día</b></li><li>Si tu iPhone registra el sueño: otra <b>Buscar muestras de salud</b> con <b>Análisis del sueño</b>, fecha de inicio <b>en los últimos 1 días</b>; después <b>Obtener detalles de muestras de salud</b> → <b>Duración</b>, y <b>Calcular estadísticas</b> → <b>Suma</b></li><li>Acción <b>Texto</b>: <code>salud pasos</code> + los pasos (→ <b>Valor</b>) + <code>sueño</code> + la suma</li><li><b>Obtener contenido de URL</b> igual que el del Renpho: <code>https://ntfy.sh/${esc(tp)}</code> <button class="mini2" data-sl="copytp">Copiar</button> · POST · Cuerpo <b>Archivo</b> → <b>Texto</b></li><li>Nómbralo <b>Salud a Chispa</b>. Automatización → <b>+</b> → <b>Hora del día</b> → 23:30, diariamente → <b>Ejecutar inmediatamente</b></li></ol></details>`;
+  return h+`</div>`}
 const runHabit=()=>S.habits.find(h=>h.on&&h.kind!=='quit'&&(h.icon==='run'||/correr|running/i.test(h.name||'')));
 function weekTrain(){const s=sensure(),mon=back((new Date().getDay()+6)%7),g=gymHabit(),rh=runHabit();let goal=0,hechos=0;
   for(let i=0;i<7;i++){const k=kd(mon,-i);if((g&&sched(g,k))||(rh&&sched(rh,k)))goal++;if((g&&g.log[k])||(rh&&rh.log[k])||s.act.some(a=>a.d===k))hechos++}return{goal,hechos}}
@@ -1875,6 +1904,9 @@ function glanceHTML(){if(!S.ready)return'';const k=sel,s=sensure(),f=fensure(),r
   const sh=S.work&&S.work.shifts&&S.work.shifts[k];t.push(`<button class="gl" data-gl="work"><small>Trabajo</small><b>${sh?(sh.off?'Libras':esc(segTxt(sh))):'Turno sin poner'}</b><em>${sh?(sh.off?'Día libre':'Las comidas se ajustan al turno'):'Toca para añadirlo'}</em></button>`);
   t.push(`<button class="gl" data-food="compra"><small>Compra</small><b>Lista de la semana</b><em>Sale de tu menú</em></button>`);
   const la=s.act[0];t.push(la?`<a class="gl" href="#salud"><small>Última actividad</small><b>${esc(STY[la.ty]||la.ty)}</b><em>${fmt(la.d)}${la.km?' · '+n1(la.km)+' km':''}${la.min?' · '+la.min+' min':''}</em></a>`:`<a class="gl" href="#salud"><small>Strava</small><b>Sin conectar</b><em>Conéctalo en Progreso</em></a>`);
+  const td=dayOf(k),yd=dayOf(kd(k,1)),hasD=Object.keys(sensure().day||{}).length,stp=td.st;
+  t.unshift(`<a class="gl wide${stp>=STEP_GOAL?' ok':''}" href="#salud"><small>Pasos${td.sl!=null?' · dormiste '+n1(td.sl)+' h':''}</small><b>${stp!=null?stp.toLocaleString('es-ES')+' de '+STEP_GOAL.toLocaleString('es-ES'):hasD?'Llegan esta noche':'Pasos y sueño'}</b><i class="fbar" style="--w:${stp?Math.min(100,Math.round(stp/STEP_GOAL*100)):0}%"></i><em>${stp!=null?(stp>=STEP_GOAL?'Objetivo cumplido':'Te faltan '+(STEP_GOAL-stp).toLocaleString('es-ES')):hasD?(yd.st!=null?'Ayer: '+yd.st.toLocaleString('es-ES'):'Se actualizan a las 23:30'):'Conéctalo en Progreso'}</em></a>`);
+  const dw=new Date().getDay();if(k===back(0)&&(dw===0||dw===1)){const w=weekSum();t.unshift(`<a class="gl wide" href="#salud" style="border-color:color-mix(in srgb,#ffc93c 60%,transparent)"><small>${w.sun?'Resumen de tu semana':'Resumen de la semana pasada'}</small><b>${w.done}/${w.goal||'—'} entrenos · ${w.meals}/${w.mealsMax} comidas</b><em>${w.a0!=null&&w.a1!=null?'Peso medio '+(w.a0-w.a1>0?'+':'')+n1(w.a0-w.a1)+' kg':'Toca para verlo'}${w.tip?' · hay un ajuste propuesto':''}</em></a>`)}
   return `<div class="glance"><h3>Vistazo</h3><div class="glg">${t.join('')}</div></div>`}
 function saludInit(){document.addEventListener('click',e=>{const a=e.target.closest('[data-hevy]');if(!a)return;e.preventDefault();let gone=false;const off=()=>{if(document.hidden)gone=true};document.addEventListener('visibilitychange',off);
   location.href='hevy://';setTimeout(()=>{document.removeEventListener('visibilitychange',off);const m=$('#hvMsg');if(!gone&&m)m.textContent='No he podido abrir Hevy desde aquí. Ábrela desde la pantalla de inicio.'},1800)});$('#v-hoy').addEventListener('click',e=>{if(e.target.closest('[data-gl="work"]'))openWork()});const v=document.createElement('section');v.id='v-salud';v.hidden=true;$('main').appendChild(v);
@@ -1882,6 +1914,7 @@ function saludInit(){document.addEventListener('click',e=>{const a=e.target.clos
   const say=t=>{const m=$('#slMsg');if(m)m.textContent=t};
   v.addEventListener('click',async e=>{const b=e.target.closest('[data-sl]');if(!b)return;const a=b.dataset.sl,st=sensure().strava;
     if(a==='ren')openFood('datos');
+    else if(a==='adj'){const f=fensure();f.adj=Math.max(-500,Math.min(500,(+f.adj||0)+(+b.dataset.v||0)));lset();renderAll()}
     else if(a==='topic'){ensureTopic();lset();renderSalud()}
     else if(a==='copytp')navigator.clipboard.writeText('https://ntfy.sh/'+S.meta.inTopic).then(()=>say('URL copiada'),()=>say('No se pudo copiar'));
     else if(a==='copycode')navigator.clipboard.writeText(stCode).then(()=>{b.textContent='Copiado'},()=>{});
