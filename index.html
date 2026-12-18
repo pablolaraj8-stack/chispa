@@ -617,7 +617,7 @@ function absorb(docs){const hs=[];let inbox=null,meta=null;
   return {hs,inbox,meta}}
 async function connect(){
   const local=lget();if(local){K.forEach(k=>{if(local[k]!==undefined)S[k]=local[k]});S.updated=local.updated||0}ensure();
-  const fb=setTimeout(()=>{if(!S.ready){S.ready=true;syncTxt('Guardado en este móvil');renderAll()}},10000);
+  const fb=setTimeout(()=>{if(!S.ready){S.ready=true;syncTxt('Guardado en este móvil');renderAll();setTimeout(()=>{try{maybeDia()}catch(e){}},800)}},10000);
   try{
     if(!window.claude||!window.claude.use)throw 0;
     claude.use('sample').then(s=>{sample=s;$('#askS').hidden=!s;$('#split').hidden=!s}).catch(()=>{});
@@ -631,7 +631,7 @@ async function connect(){
     else if(S.habits.length||S.inbox.length||S.moods.length){S.habits.forEach(saveH);saveInbox();saveMeta();S.moods.forEach(m=>put('lists/moods/'+m.id,m))}
     syncTxt('Sincronizado con tu cuenta');
   }catch(e){clearTimeout(fb);syncTxt('Guardado en este móvil')}
-  S.ready=true;migrate();renderAll();
+  S.ready=true;migrate();renderAll();setTimeout(()=>{try{maybeDia()}catch(e){}},800);
 }
 
 /* ---------- lógica de hábitos ---------- */
@@ -690,7 +690,7 @@ function renderHoy(){renderSky();
   $('#grid').innerHTML=glanceHTML();
   const p=$('#parked');p.hidden=!off.length;
   p.innerHTML=`<span class="sm mut" style="font-weight:800">Aparcados</span>`+off.map(h=>`<button data-open="${esc(h.id)}">${esc(h.name)}</button>`).join('');
-  renderNote();renderExtras();renderFoodCard();renderTasks();renderNow();workLine();yBad();
+  renderNote();renderExtras();renderFoodCard();renderTasks();renderNow();workLine();yBad();try{maybeDia()}catch(e){}
 }
 function renderNote(){let n=$('#dayNote');if(!n){n=document.createElement('div');n.id='dayNote';n.className='note';$('#parked').after(n)}
   const k=sel,msgs=[];
@@ -1751,6 +1751,7 @@ function buildRemind(){ensure();AT={};const now=Date.now(),out=[];
   planTasks();S.tasks.forEach(t=>{if(t.done||!t.slot)return;const at=atOf(t.slot.k,m2t(t.slot.m));if(at<=now)return;out.push({id:'t'+t.id+t.slot.k+t.slot.m,at,title:t.title,body:t.due&&!t.time?dueLab(t.due):'Tarea',url:'./'})});
   const thisW=wkStart(now),sun=kd(thisW,-6),n=S.inbox.filter(x=>(x.k==='idea'||x.k==='pens')&&wkStart(x.ts)===thisW).length,rev=(S.meta.ideaRev||{})[thisW];
   if(n&&!rev){const at=atOf(sun,'20:00');if(at>now)out.push({id:'rev'+thisW,at,title:'Revisión de ideas',body:n+' idea'+(n===1?'':'s')+' esta semana',url:'./#ideas'})}
+  {const D=(S.salud&&S.salud.diary)||{};for(let i=0;i<7;i++){const k=addD(i);if(D[k])continue;const at=atOf(k,'23:00');if(at>now)out.push({id:'dia'+k,at,title:'¿Qué tal ha ido el día?',body:'Cuéntamelo en un par de frases',url:'./'})}}
   if(S.meta.testAt&&S.meta.testAt>now-15*60e3)out.push({id:'test'+S.meta.testAt,at:S.meta.testAt,title:'Chispa',body:'Avisos funcionando ✓',url:'./'});
   return out.sort((a,b)=>a.at-b.at).slice(0,120)}
 const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
@@ -1846,7 +1847,7 @@ function renderSalud(){const v=$('#v-salud');if(!v||!S.ready)return;const s=sens
   let h=`<h2 class="pt">Progreso</h2><p class="mut sm" style="margin-top:4px">Peso, entrenos y actividad</p>
   <div class="stats"><div><b>${r?n1(r.kg):'—'}</b><span>kg${r&&old?dl(r.kg,old.kg,''):''}</span></div><div><b>${r&&r.bf?n1(r.bf):'—'}</b><span>% grasa${r&&old&&r.bf&&old.bf?dl(r.bf,old.bf,''):''}</span></div><div><b>${hechos}/${goal||'—'}</b><span>entrenos semana</span></div></div>
   ${weekCardHTML()}<div class="card"><h3>Peso</h3><p class="sm mut" style="margin-top:4px">${r?'Último pesaje: '+fmt(r.date)+(old?' · cambio frente al '+fmt(old.date):''):'Aún no hay pesajes.'}</p>${chart||'<p class="sm mut" style="margin-top:10px">Con dos pesajes verás la evolución aquí.</p>'}<button class="mini2" data-sl="ren" style="margin-top:10px">Añadir a mano</button></div>
-  ${pasosCardHTML()}<div class="card" style="margin-top:14px"><h3>Renpho automático</h3><p class="sm mut" style="margin-top:4px">Renpho guarda cada pesaje en Salud del iPhone. Un atajo lo manda a Chispa en cuanto cierras la app de Renpho.</p>`;
+  ${moodCardHTML()}${pasosCardHTML()}<div class="card" style="margin-top:14px"><h3>Renpho automático</h3><p class="sm mut" style="margin-top:4px">Renpho guarda cada pesaje en Salud del iPhone. Un atajo lo manda a Chispa en cuanto cierras la app de Renpho.</p>`;
   if(!tp)h+=`<button class="pri" data-sl="topic" style="width:100%;margin-top:12px">Preparar</button>`;
   else h+=`<ol class="sm steps2"><li>App Salud → tu foto → Apps → <b>Renpho Health</b> → activa todo</li><li>Atajos → <b>+</b> → acción <b>Buscar muestras de salud</b>: tipo <b>Peso</b>, ordenar por <b>Fecha de inicio</b>, <b>Más reciente primero</b>, límite <b>1</b></li><li>Otra <b>Buscar muestras de salud</b> igual con <b>Porcentaje de grasa corporal</b></li><li>Acción <b>Texto</b>: escribe <code>renpho</code>, espacio, la primera búsqueda (tócala → <b>Valor</b>), espacio, la segunda (→ <b>Valor</b>)</li><li>Acción <b>Obtener contenido de URL</b><br>URL: <code>https://ntfy.sh/${esc(tp)}</code> <button class="mini2" data-sl="copytp">Copiar</button><br>Método <b>POST</b> · Cuerpo <b>Archivo</b> → <b>Texto</b></li><li>Nómbralo <b>Pesaje a Chispa</b></li><li>Automatización → <b>+</b> → <b>App</b> → Renpho Health → <b>Se cierra</b> → <b>Ejecutar inmediatamente</b> → Pesaje a Chispa</li></ol><p class="sm mut" style="margin-top:8px">El músculo y la grasa visceral no pasan a Salud: si los quieres, añádelos a mano.</p>`;
   h+=`<p class="sm" id="slMsg" style="margin-top:8px;font-weight:700"></p></div><div class="card" style="margin-top:14px">`;
@@ -1906,6 +1907,7 @@ function glanceHTML(){if(!S.ready)return'';const k=sel,s=sensure(),f=fensure(),r
   const la=s.act[0];t.push(la?`<a class="gl" href="#salud"><small>Última actividad</small><b>${esc(STY[la.ty]||la.ty)}</b><em>${fmt(la.d)}${la.km?' · '+n1(la.km)+' km':''}${la.min?' · '+la.min+' min':''}</em></a>`:`<a class="gl" href="#salud"><small>Strava</small><b>Sin conectar</b><em>Conéctalo en Progreso</em></a>`);
   const td=dayOf(k),yd=dayOf(kd(k,1)),hasD=Object.values(sensure().day||{}).some(x=>x.sl!=null),sv=td.sl;
   t.unshift(`<a class="gl wide${sv>=7?' ok':''}" href="#salud"><small>Sueño</small><b>${sv!=null?'Dormiste '+n1(sv)+' h':hasD?'Llega al despertar':'Sin conectar'}</b><em>${sv!=null?(yd.sl!=null?'La noche anterior: '+n1(yd.sl)+' h':'Desde Sleep Cycle'):hasD?(yd.sl!=null?'La noche anterior: '+n1(yd.sl)+' h':'Se manda al cerrar Sleep Cycle'):'Conéctalo en Progreso'}</em></a>`);
+  {const dt=diaTile(k);if(dt)t.unshift(dt)}
   const dw=new Date().getDay();if(k===back(0)&&(dw===0||dw===1)){const w=weekSum();t.unshift(`<a class="gl wide" href="#salud" style="border-color:color-mix(in srgb,#ffc93c 60%,transparent)"><small>${w.sun?'Resumen de tu semana':'Resumen de la semana pasada'}</small><b>${w.done}/${w.goal||'—'} entrenos · ${w.meals}/${w.mealsMax} comidas</b><em>${w.a0!=null&&w.a1!=null?'Peso medio '+(w.a0-w.a1>0?'+':'')+n1(w.a0-w.a1)+' kg':'Toca para verlo'}${w.tip?' · hay un ajuste propuesto':''}</em></a>`)}
   return `<div class="glance"><h3>Vistazo</h3><div class="glg">${t.join('')}</div></div>`}
 function saludInit(){document.addEventListener('click',e=>{const a=e.target.closest('[data-hevy]');if(!a)return;e.preventDefault();let gone=false;const off=()=>{if(document.hidden)gone=true};document.addEventListener('visibilitychange',off);
@@ -1929,6 +1931,65 @@ function saludInit(){document.addEventListener('click',e=>{const a=e.target.clos
 restructure();saludInit();route();drawT();renderSteps();renderInts();nextSpark();renderAll();connect().then(async()=>{showSync();await stravaReturn();syncNow();pollSiri();stravaSync()});
 window._day=back(0);document.addEventListener('visibilitychange',()=>{if(document.hidden||!S.ready)return;const t=back(0);if(window._day!==t){window._day=t;sel=t}renderHoy()});
 setInterval(()=>{if(!S.ready)return;const t=back(0);if(window._day!==t){window._day=t;sel=t;renderHoy()}else if(!$('#v-hoy').hidden&&$('#sheet').hidden&&document.activeElement===document.body)renderHoy()},60000);
+/* diario de la noche: ánimo 1-5 y patrones con las métricas */
+const MOODS=[[1,'Muy mal','#e0565b'],[2,'Mal','#f08a4b'],[3,'Normal','#f2c14e'],[4,'Bien','#8fcf6a'],[5,'Muy bien','#22a868']];
+function dkey(){const d=new Date();if(d.getHours()<4)d.setDate(d.getDate()-1);return ds(d)}
+function nightNow(){const h=new Date().getHours();return h>=23||h<4}
+function dia(){const s=sensure();if(!s.diary||typeof s.diary!=='object')s.diary={};return s.diary}
+function dayMetrics(k){const g=gymHabit(),rh=runHabit(),s=sensure(),dd=dayOf(k),sh=S.work&&S.work.shifts&&S.work.shifts[k],e=(S.food&&S.food.ate||{})[k]||{};
+  const ex=!!((g&&g.log&&g.log[k])||(rh&&rh.log&&rh.log[k])||s.act.some(a=>a.d===k));
+  return{sl:dd.sl!=null?dd.sl:null,ex,work:sh?(sh.off?0:1):null,meals:Object.values(e).filter(Boolean).length}}
+function heurMood(t){t=t.toLowerCase();const P=/(genial|bien|content|feliz|guay|tranquil|bonito|disfrut|mejor|orgull|motivad|descansad|divert|buen d[ií]a|top|incre[ií]ble|perfect)/g,N=/(mal|fatal|horrible|cansad|agotad|estres|ansi|triste|bajón|bajon|enfad|rabia|agobi|peor|aburrid|frustr|asco|una mierda|reventad|solo|sola)/g;
+  const p=(t.match(P)||[]).length,n=(t.match(N)||[]).length,x=p-n;return x>=3?5:x>=1?4:x===0?3:x>=-2?2:1}
+async function rateMood(t){if(sample){try{const r=await sample(`Lee lo que una persona ha escrito al final de su día y valora su estado de ánimo de 1 a 5 (1 muy mal, 2 mal, 3 normal, 4 bien, 5 muy bien). Devuelve solo un JSON en una línea: {"m":número,"r":"motivo en menos de 12 palabras, en español de España, hablándole de tú"}.\n\nTexto: ${t}`,{modelTier:'quick'});
+  const j=JSON.parse(((r.text||'').match(/\{[\s\S]*\}/)||['{}'])[0]);const m=Math.round(+j.m);if(m>=1&&m<=5)return{m,r:String(j.r||'').slice(0,120),ai:1}}catch(e){}}
+  return{m:heurMood(t),r:'',ai:0}}
+let diaOpenK=null,diaShown={};
+function diaEl(){let o=$('#diaM');if(o)return o;const st=document.createElement('style');st.textContent=`#diaM{position:fixed;inset:0;z-index:40;display:grid;align-items:end;background:rgba(10,10,14,.5)}#diaM[hidden]{display:none}#diaM .dbox{background:var(--bg);width:min(640px,100%);margin:0 auto;border-radius:30px 30px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));display:grid;gap:12px;max-height:92vh;overflow-y:auto}#diaM h2{margin:0}#diaM textarea{min-height:130px;resize:vertical}.mface{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.mface button{padding:10px 2px;border-radius:14px;background:var(--soft);font-weight:800;font-size:12px;display:grid;gap:2px;justify-items:center;border:2px solid transparent}.mface button b{font-size:20px}.mface button.on{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 22%,var(--card))}.mdots{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:80px;margin-top:12px}.mdots i{display:block;border-radius:5px}`;document.head.appendChild(st);
+  o=document.createElement('div');o.id='diaM';o.hidden=true;o.innerHTML='<div class="dbox" role="dialog" aria-modal="true" aria-label="Cómo ha ido el día"></div>';document.body.appendChild(o);
+  o.addEventListener('click',async e=>{const b=e.target.closest('[data-dm]');if(e.target===o){closeDia(true);return}if(!b)return;const a=b.dataset.dm,k=diaOpenK,D=dia();
+    if(a==='close')closeDia(true);
+    else if(a==='save'){const t=$('#diaIn').value.trim();if(!t){$('#diaIn').focus();return}b.disabled=true;b.textContent='Analizando…';const r=await rateMood(t);D[k]={t,m:r.m,r:r.r,ai:r.ai,ts:Date.now()};lset();diaBody('done')}
+    else if(a==='m'){if(D[k]){D[k].m=+b.dataset.v;D[k].fix=1;lset();diaBody('done')}}
+    else if(a==='edit')diaBody('write');
+    else if(a==='ok')closeDia(false)});
+  return o}
+function diaBody(mode){const k=diaOpenK,x=dia()[k],box=$('#diaM .dbox'),dl=new Date(k+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+  if(mode==='done'&&x){const mm=MOODS[x.m-1],mt=dayMetrics(k),bits=[];if(mt.sl!=null)bits.push('dormiste '+n1(mt.sl)+' h');bits.push(mt.ex?'has entrenado':'sin entreno');if(mt.work!=null)bits.push(mt.work?'has trabajado':'librabas');if(mt.meals)bits.push(mt.meals+'/4 comidas');
+    box.innerHTML=`<h2>Apuntado</h2><p class="sm mut" style="margin:0">${esc(dl)}</p><div class="note" style="margin:0;border:2px solid ${mm[2]}"><b style="font-size:20px">${x.m}/5 · ${mm[1]}</b>${x.r?`<br><span class="sm">${esc(x.r)}</span>`:''}</div>
+    <p class="sm mut" style="margin:0">¿No es eso? Tócalo para corregirlo:</p><div class="mface">${MOODS.map(([v,n,c])=>`<button data-dm="m" data-v="${v}" class="${x.m===v?'on':''}" style="--mc:${c}"><b>${v}</b>${n}</button>`).join('')}</div>
+    <p class="sm mut" style="margin:0">Hoy: ${esc(bits.join(' · '))}. Lo cruzo con tu ánimo en Progreso para ver qué te influye.</p><div class="row"><button data-dm="edit">Editar texto</button><button class="pri" data-dm="ok" style="flex:1">Listo</button></div>`;return}
+  box.innerHTML=`<h2>¿Qué tal ha ido el día?</h2><p class="sm mut" style="margin:0">${esc(dl)}. Escribe lo que quieras: qué has hecho, cómo te has sentido, qué te ha pesado.</p><textarea id="diaIn" placeholder="Hoy…">${x?esc(x.t):''}</textarea><div class="row"><button data-dm="close">Ahora no</button><button class="pri" data-dm="save" style="flex:1">Guardar</button></div>`;
+  setTimeout(()=>{const t=$('#diaIn');t&&t.focus()},250)}
+function openDia(k){diaEl();diaOpenK=k||dkey();diaBody(dia()[diaOpenK]?'done':'write');$('#diaM').hidden=false}
+function closeDia(skip){const o=$('#diaM');if(o)o.hidden=true;if(skip&&!dia()[diaOpenK])try{localStorage.setItem('chispa.diaSkip',diaOpenK)}catch(e){}renderAll()}
+function maybeDia(){if(!S.ready||!nightNow())return;const k=dkey();if(dia()[k]||diaShown[k])return;let sk='';try{sk=localStorage.getItem('chispa.diaSkip')||''}catch(e){}if(sk===k)return;
+  if(!$('#sheet').hidden||($('#diaM')&&!$('#diaM').hidden))return;diaShown[k]=1;openDia(k)}
+function diaTile(k){const x=dia()[k];if(x){const mm=MOODS[x.m-1];return `<button class="gl wide" data-gl="diario" style="border-color:color-mix(in srgb,${mm[2]} 60%,transparent)"><small>Tu día</small><b>${x.m}/5 · ${mm[1]}</b><em>${esc(x.r||x.t.slice(0,80))}</em></button>`}
+  if(k===dkey()&&nightNow())return `<button class="gl wide" data-gl="diario" style="border-color:color-mix(in srgb,#7c8cff 60%,transparent)"><small>Antes de dormir</small><b>¿Qué tal ha ido el día?</b><em>Escríbelo y lo cruzo con tus datos</em></button>`;
+  return ''}
+function moodStats(){const D=dia(),ks=Object.keys(D).sort(),rows=ks.map(k=>({k,m:D[k].m,...dayMetrics(k)}));
+  const cmp=(lab,fa,fb,la,lb)=>{const A=rows.filter(fa).map(r=>r.m),B=rows.filter(fb).map(r=>r.m);if(A.length<2||B.length<2)return null;const ma=A.reduce((p,q)=>p+q,0)/A.length,mb=B.reduce((p,q)=>p+q,0)/B.length;return{lab,la,lb,ma,mb,na:A.length,nb:B.length,d:ma-mb}};
+  const c=[cmp('Sueño',r=>r.sl!=null&&r.sl>=7,r=>r.sl!=null&&r.sl<7,'7 h o más','menos de 7 h'),cmp('Ejercicio',r=>r.ex,r=>!r.ex,'entrenando','sin entrenar'),cmp('Trabajo',r=>r.work===0,r=>r.work===1,'libras','trabajas'),cmp('Comida',r=>r.meals>=3,r=>r.meals<3,'3 o más comidas cumplidas','menos de 3')].filter(Boolean).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+  return{rows,c}}
+function moodCardHTML(){const {rows,c}=moodStats(),ks=rangeKeys(back(13),back(0)),D=dia(),last7=ks.slice(-7).map(k=>D[k]&&D[k].m).filter(Boolean),av=last7.length?last7.reduce((p,q)=>p+q,0)/last7.length:null,s=sensure(),ins=s.diaIns;
+  let h=`<div class="card" style="margin-top:14px"><h3>Ánimo y patrones</h3><p class="sm mut" style="margin-top:4px">${av!=null?'Media de los últimos 7 días: <b>'+n1(av)+'/5</b>':'A partir de las 23:00 te pregunto qué tal ha ido el día.'}</p>
+  <div class="mdots">${ks.map(k=>{const x=D[k];return `<div style="display:grid;gap:4px;align-items:end;height:100%"><i style="height:${x?Math.round(x.m/5*58):4}px;background:${x?MOODS[x.m-1][2]:'var(--soft)'}"></i><small class="sm mut" style="text-align:center;font-size:10px">${DL[(new Date(k+'T12:00').getDay()+6)%7]}</small></div>`}).join('')}</div>`;
+  if(c.length){h+=`<ul class="list" style="margin-top:12px">${c.map(x=>`<li><span><b>${x.lab}</b><br><span class="sm mut">${x.la} ${n1(x.ma)} · ${x.lb} ${n1(x.mb)}</span></span><b class="${Math.abs(x.d)<0.3?'':x.d>0?'gd':'bd'}" style="flex:none">${Math.abs(x.d)<0.3?'Igual':(x.d>0?'+':'')+n1(x.d)}</b></li>`).join('')}</ul>`;
+    const t=c[0];if(Math.abs(t.d)>=0.5)h+=`<div class="note" style="margin-top:10px">Lo que más se nota: tu ánimo es <b>${n1(Math.abs(t.d))} puntos ${t.d>0?'más alto':'más bajo'}</b> los días que ${t.la==='libras'?'libras':t.la==='entrenando'?'entrenas':t.la==='7 h o más'?'duermes 7 h o más':'cumples 3 o más comidas'}.</div>`}
+  else h+=`<p class="sm mut" style="margin-top:10px">${rows.length?'Llevas '+rows.length+' '+(rows.length===1?'día':'días')+'. ':''}Con unos días más comparo tu ánimo según el sueño, el ejercicio, el trabajo y la comida.</p>`;
+  if(sample&&rows.length>=5)h+=`<button class="mini2" data-dia="ins" style="margin-top:12px">Buscar patrones en lo que escribes</button>${ins?`<div class="note" style="margin-top:10px;white-space:pre-line">${esc(ins.t)}<br><span class="sm mut">${fmt(ds(new Date(ins.ts)))}</span></div>`:''}`;
+  if(rows.length)h+=`<details style="margin-top:12px"><summary class="sm" style="font-weight:800;cursor:pointer">Tus últimos días</summary><ul class="list" style="margin-top:8px">${rows.slice(-10).reverse().map(r=>`<li><span><b>${fmt(r.k)} · ${r.m}/5</b><br><span class="sm mut">${esc(D[r.k].t.slice(0,140))}</span></span><button class="mini2" data-dia="open" data-k="${r.k}" style="flex:none">Ver</button></li>`).join('')}</ul></details>`;
+  h+=`<button class="mini2" data-dia="open" data-k="${dkey()}" style="margin-top:12px">${D[dkey()]?'Ver el de hoy':'Escribir el de hoy'}</button>`;
+  return h+`</div>`}
+async function diaInsights(b){const D=dia(),ks=Object.keys(D).sort().slice(-40);b.disabled=true;b.textContent='Pensando…';
+  const lines=ks.map(k=>{const m=dayMetrics(k),wd=new Date(k+'T12:00').toLocaleDateString('es-ES',{weekday:'long'});return `${k} (${wd}) · ánimo ${D[k].m}/5 · sueño ${m.sl!=null?n1(m.sl)+' h':'sin dato'} · ejercicio ${m.ex?'sí':'no'} · ${m.work==null?'turno sin dato':m.work?'trabajó':'libraba'} · comidas ${m.meals}/4 · escribió: ${D[k].t.slice(0,400)}`}).join('\n');
+  try{const r=await sample(`Estas son las entradas de diario de una persona con su ánimo (1-5) y sus métricas de cada día. Busca 3 o 4 patrones concretos que se repitan: qué cosas coinciden con sus días buenos y con sus días malos (sueño, ejercicio, trabajo, comida, día de la semana, personas o temas que menciona). Si algo no tiene datos suficientes, no lo afirmes. Termina con una sugerencia pequeña para la semana. Español de España, tuteando, sin introducción, frases cortas, cada punto en una línea que empiece por «• ». No des diagnósticos médicos.\n\n${lines}`,{modelTier:'quick'});
+    sensure().diaIns={t:(r.text||'').trim().slice(0,1500),ts:Date.now()};lset()}catch(e){}renderAll()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dia],[data-gl="diario"]');if(!b)return;if(b.dataset.gl==='diario'){openDia(dkey());return}
+  if(b.dataset.dia==='open')openDia(b.dataset.k);else if(b.dataset.dia==='ins')diaInsights(b)});
+setInterval(maybeDia,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(maybeDia,600)});
+
 }
 </script>
 </body>
