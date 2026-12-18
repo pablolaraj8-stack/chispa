@@ -1055,12 +1055,12 @@ function renHTML(){const f=fensure(),r=f.ren[0],tg=r&&foodTargets(back(0));
    <details style="margin-top:12px"><summary class="sm" style="font-weight:800;cursor:pointer">Desde captura del Renpho</summary><ol class="sm steps2"><li>Copiar mensaje</li><li>Pegarlo en Claude con la captura</li><li>Pegar su respuesta aquí</li></ol>
    <button class="mini2" data-fd="rcopy">Copiar mensaje para Claude</button><textarea id="rPaste" rows="3" placeholder="CHISPA-RENPHO&#10;2026-12-14 peso=78,4 grasa=19,8" style="margin-top:8px;font-size:14px"></textarea><button data-fd="rimp" style="width:100%;margin-top:8px">Importar</button></details><p class="sm" id="fdMsg" style="margin-top:8px;font-weight:700"></p></div>`;
   if(r){const old=f.ren.find(x=>x.date<=kd(r.date,7))||f.ren[f.ren.length-1],dlt=(a,b,u,inv)=>a!=null&&b!=null&&old!==r?` <span class="${(a-b)*(inv?-1:1)<=0?'gd':'bd'}">${a-b>0?'+':''}${n1(a-b)}${u}</span>`:'';
-    h+=`<div class="card" style="margin-top:14px"><h3>Tus objetivos</h3><p class="sm mut" style="margin-top:4px">${fmt(r.date)}: ${n1(r.kg)} kg${dlt(r.kg,old.kg,' kg')}${r.bf?` · ${n1(r.bf)} % grasa${dlt(r.bf,old.bf,' %')}`:''}${r.mm?` · ${n1(r.mm)} kg músculo${dlt(r.mm,old.mm,' kg',1)}`:''}${old!==r?' <span class="mut">(vs '+fmt(old.date)+')</span>':''}</p>
+    h+=`<div class="card" style="margin-top:14px"><h3>Tus objetivos</h3><p class="sm mut" style="margin-top:4px">${fmt(r.date)}: ${nk(r.kg)} kg${dlt(r.kg,old.kg,' kg')}${r.bf?` · ${n1(r.bf)} % grasa${dlt(r.bf,old.bf,' %')}`:''}${r.mm?` · ${n1(r.mm)} kg músculo${dlt(r.mm,old.mm,' kg',1)}`:''}${old!==r?' <span class="mut">(vs '+fmt(old.date)+')</span>':''}</p>
      <div class="stats" style="margin:12px 0 0"><div><b>${tg.kcal}</b><span>kcal hoy</span></div><div><b>${tg.P} g</b><span>proteína</span></div><div><b>${tg.F} g</b><span>grasa</span></div></div>
      <p class="sm mut" style="margin-top:10px">Gasto estimado hoy ${tg.tdee} kcal, déficit del ${Math.round(tg.def*100)} %. Proteína alta para no perder músculo. Los días de gimnasio o de trabajo suben los hidratos.</p>
      <div class="row" style="margin-top:10px;justify-content:space-between"><span class="sm" style="font-weight:800">Ajuste: ${f.adj>0?'+':''}${f.adj} kcal</span><div class="row"><button class="mini2" data-fd="adj" data-v="-100">−100</button><button class="mini2" data-fd="adj" data-v="100">+100</button></div></div>
      <p class="sm mut" style="margin-top:6px">Pésate igual siempre (al levantarte, tras ir al baño). Si en 2 semanas no baja la grasa, −100; si bajas más de 1 kg por semana, +100.</p></div>
-     <ul class="list" style="margin-top:12px">${f.ren.slice(0,8).map((x,i)=>`<li><span>${fmt(x.date)} · ${n1(x.kg)} kg${x.bf?' · '+n1(x.bf)+' %':''}${x.mm?' · '+n1(x.mm)+' kg músc.':''}${x.vis?' · visc. '+x.vis:''}</span><button class="x" data-fd="rdel" data-v="${i}" aria-label="Quitar">${XI}</button></li>`).join('')}</ul>`}
+     <ul class="list" style="margin-top:12px">${f.ren.slice(0,8).map((x,i)=>`<li><span>${fmt(x.date)} · ${nk(x.kg)} kg${x.bf?' · '+n1(x.bf)+' %':''}${x.mm?' · '+n1(x.mm)+' kg músc.':''}${x.vis?' · visc. '+x.vis:''}</span><button class="x" data-fd="rdel" data-v="${i}" aria-label="Quitar">${XI}</button></li>`).join('')}</ul>`}
   return h}
 function addRen(o){const f=fensure();f.ren=f.ren.filter(x=>x.date!==o.date);f.ren.push(o);f.ren.sort((a,b)=>b.date.localeCompare(a.date));lset()}
 function parseRen(t){const out=[];t.split('\n').forEach(l=>{const d=l.match(/(\d{4})-(\d{2})-(\d{2})/);if(!d)return;const g=k=>{const m=l.match(new RegExp(k+'\\s*[=:]\\s*([\\d.,]+)','i'));return m?num(m[1]):null};
@@ -1218,6 +1218,7 @@ function ensure(){if(!S.gym||!S.gym.sessions)S.gym={tpl:{},sessions:[]};if(!S.gy
 const num=v=>parseFloat(String(v??'').replace(',','.'))||0;
 const fmt=k=>new Date(k+'T12:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'});
 const n1=x=>{const v=+x;return isFinite(v)?v.toFixed(1).replace('.',','):'—'};
+const nk=x=>{const v=Math.round(+x*100)/100;return isFinite(v)?(Math.round(v*10)===v*10?v.toFixed(1):v.toFixed(2)).replace('.',','):'—'};
 function ensureAC(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume()}catch(e){}}
 function panel(html){cur=null;$('#shBody').innerHTML=html;const sc=$('#scrim'),sh=$('#sheet');sc.hidden=false;sh.hidden=false;sh.scrollTop=0;requestAnimationFrame(()=>{sc.classList.add('open');sh.classList.add('open')})}
 
@@ -1810,7 +1811,7 @@ function renTake(x){if(!/^\s*(renpho|peso)\b/i.test(x.t||''))return false;
   const ns=(x.t.match(/\d+(?:[.,]\d+)?/g)||[]).map(n=>parseFloat(n.replace(',','.')));const kg=ns[0];if(!(kg>30&&kg<250))return true;
   let bf=ns[1];if(bf!=null&&bf<1)bf=bf*100;if(!(bf>3&&bf<60))bf=null;
   const date=ds(new Date(x.ts||Date.now())),prev=fensure().ren.find(r=>r.date===date)||{};
-  addRen({date,kg:Math.round(kg*10)/10,bf:bf!=null?Math.round(bf*10)/10:(prev.bf??null),mm:prev.mm??null,vis:prev.vis??null});return true}
+  addRen({date,kg:Math.round(kg*100)/100,bf:bf!=null?Math.round(bf*10)/10:(prev.bf??null),mm:prev.mm??null,vis:prev.vis??null});return true}
 const SV='https://www.strava.com',GYMT=/WeightTraining|Workout|Crossfit|HighIntensityIntervalTraining/i,RUNT=/Run/i;
 const STY={Run:'Carrera',TrailRun:'Carrera',VirtualRun:'Carrera',Ride:'Bici',VirtualRide:'Bici',EBikeRide:'Bici',MountainBikeRide:'Bici',WeightTraining:'Gimnasio',Workout:'Entreno',Walk:'Caminata',Hike:'Ruta',Swim:'Natación'};
 let stBusy=false,stMsg='',stCode=(()=>{try{return sessionStorage.getItem('chispa.stcode')||''}catch(e){return ''}})();const keepCode=c=>{stCode=c;try{c?sessionStorage.setItem('chispa.stcode',c):sessionStorage.removeItem('chispa.stcode')}catch(e){}};
@@ -1848,7 +1849,7 @@ function renderSalud0(v){const s=sensure(),st=s.strava,f=fensure(),r=f.ren[0];
   const {goal,hechos}=weekTrain();
   const tp=S.meta&&S.meta.inTopic;
   let h=`<h2 class="pt">Progreso</h2><p class="mut sm" style="margin-top:4px">Peso, entrenos y actividad</p>
-  <div class="stats"><div><b>${r?n1(r.kg):'—'}</b><span>kg${r&&old?dl(r.kg,old.kg,''):''}</span></div><div><b>${r&&r.bf?n1(r.bf):'—'}</b><span>% grasa${r&&old&&r.bf&&old.bf?dl(r.bf,old.bf,''):''}</span></div><div><b>${hechos}/${goal||'—'}</b><span>entrenos semana</span></div></div>
+  <div class="stats"><div><b>${r?nk(r.kg):'—'}</b><span>kg${r&&old?dl(r.kg,old.kg,''):''}</span></div><div><b>${r&&r.bf?n1(r.bf):'—'}</b><span>% grasa${r&&old&&r.bf&&old.bf?dl(r.bf,old.bf,''):''}</span></div><div><b>${hechos}/${goal||'—'}</b><span>entrenos semana</span></div></div>
   ${safeH(weekCardHTML)}<div class="card"><h3>Peso</h3><p class="sm mut" style="margin-top:4px">${r?'Último pesaje: '+fmt(r.date)+(old?' · cambio frente al '+fmt(old.date):''):'Aún no hay pesajes.'}</p>${chart||'<p class="sm mut" style="margin-top:10px">Con dos pesajes verás la evolución aquí.</p>'}<button class="mini2" data-sl="ren" style="margin-top:10px">Añadir a mano</button></div>
   ${safeH(moodCardHTML)}${safeH(pasosCardHTML)}<div class="card" style="margin-top:14px"><h3>Renpho automático</h3><p class="sm mut" style="margin-top:4px">Renpho guarda cada pesaje en Salud del iPhone. Un atajo lo manda a Chispa en cuanto cierras la app de Renpho.</p>`;
   if(!tp)h+=`<button class="pri" data-sl="topic" style="width:100%;margin-top:12px">Preparar</button>`;
@@ -1903,7 +1904,7 @@ function glanceHTML(){if(!S.ready)return'';const k=sel,s=sensure(),f=fensure(),r
   const gt=g&&sched(g,k)?g:rh&&sched(rh,k)?rh:null,act=s.act.filter(a=>a.d===k),aTxt=a=>esc(STY[a.ty]||a.ty)+(a.km?' · '+n1(a.km)+' km':a.min?' · '+a.min+' min':'');
   if(gt){const done=isDone(gt,k),pl=planOf(gt,k),tm=effTime(gt,k);t.push(`<button class="gl${done?' ok':''}" data-tool="${esc(gt.id)}"><small>Entreno</small><b>${esc(pl||gt.name)}</b><em>${done?'Hecho'+(act[0]?' · '+aTxt(act[0]):''):tm?'A las '+esc(tm)+' · toca para empezar':'Toca para empezar'}</em></button>`)}
   else t.push(`<a class="gl${act[0]?' ok':''}" href="#salud"><small>Entreno</small><b>Descanso</b><em>${act[0]?aTxt(act[0]):'Toca recuperar'}</em></a>`);
-  t.push(`<a class="gl" href="#salud"><small>Peso</small><b>${r?n1(r.kg)+' kg':'Sin pesajes'}</b><em>${r?(old?`<span class="${r.kg-old.kg<=0?'gd':'bd'}">${r.kg-old.kg>0?'+':''}${n1(r.kg-old.kg)} kg</span> en 4 semanas`:'Último: '+fmt(r.date))+(r.bf?' · '+n1(r.bf)+' % grasa':''):'Conecta el Renpho en Progreso'}</em></a>`);
+  t.push(`<a class="gl" href="#salud"><small>Peso</small><b>${r?nk(r.kg)+' kg':'Sin pesajes'}</b><em>${r?(old?`<span class="${r.kg-old.kg<=0?'gd':'bd'}">${r.kg-old.kg>0?'+':''}${n1(r.kg-old.kg)} kg</span> en 4 semanas`:'Último: '+fmt(r.date))+(r.bf?' · '+n1(r.bf)+' % grasa':''):'Conecta el Renpho en Progreso'}</em></a>`);
   const w=weekTrain();t.push(`<a class="gl${w.goal&&w.hechos>=w.goal?' ok':''}" href="#salud"><small>Esta semana</small><b>${w.hechos}/${w.goal||'—'} entrenos</b><em>${w.goal&&w.hechos>=w.goal?'Semana completa':w.goal?'Te quedan '+Math.max(0,w.goal-w.hechos):'Sin plan de entreno'}</em></a>`);
   const sh=S.work&&S.work.shifts&&S.work.shifts[k];t.push(`<button class="gl" data-gl="work"><small>Trabajo</small><b>${sh?(sh.off?'Libras':esc(segTxt(sh))):'Turno sin poner'}</b><em>${sh?(sh.off?'Día libre':'Las comidas se ajustan al turno'):'Toca para añadirlo'}</em></button>`);
   t.push(`<button class="gl" data-food="compra"><small>Compra</small><b>Lista de la semana</b><em>Sale de tu menú</em></button>`);
